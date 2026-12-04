@@ -14,4 +14,5 @@ contextBridge.exposeInMainWorld("api", {
   pickImage: () => ipcRenderer.invoke("image:pick"),
   uploadImage: (payload) => ipcRenderer.invoke("image:upload", payload),
   openExternal: (url) => ipcRenderer.invoke("shell:open", url),
+  windowControl: (action) => ipcRenderer.invoke("window:control", action),
 });

@@ -24,6 +24,7 @@ function show(view) {
   for (const name of ["loading", "setup", "login", "main"]) {
     $(`view-${name}`).classList.toggle("hidden", name !== view);
   }
+  $("btn-sidebar").classList.toggle("hidden", view !== "main");
 }
 
 let toastTimer = null;
@@ -99,6 +100,105 @@ function wordCount(text) {
   return trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
 }
 
+function localFileUrl(p) {
+  return `file:///${String(p).replace(/\\/g, "/")}`;
+}
+
+function renderPreview() {
+  const title = $("f-title").value.trim();
+  const slug = $("f-slug").value.trim() || slugify(title);
+  const excerpt = $("f-excerpt").value.trim();
+  const body = $("f-content").value;
+  const author = $("f-author").value.trim() || "F1 Paddock SL";
+  const image = state.imagePath
+    ? localFileUrl(state.imagePath)
+    : $("f-image").value.trim();
+  const words = wordCount(body);
+  const minutes = Math.max(1, Math.round(words / 200));
+  const published = $("f-published").checked;
+
+  $("pv-kicker").textContent = slug
+    ? `${siteBase()}/stories/${slug}`
+    : "/stories/…";
+  $("pv-title").textContent = title || "Untitled post";
+
+  const excerptNode = $("pv-excerpt");
+  excerptNode.textContent = excerpt;
+  excerptNode.classList.toggle("hidden", !excerpt);
+
+  const img = $("pv-image");
+  if (image) {
+    img.src = image;
+    img.classList.remove("hidden");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+  }
+
+  const paragraphs = body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  $("pv-body").innerHTML = paragraphs.length
+    ? paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")
+    : `<p class="preview-placeholder">The body preview appears here.</p>`;
+
+  $("pv-meta").textContent = `${author} · ${words} words · ${minutes} min read`;
+
+  $("dt-status").textContent = published ? "Published" : "Draft";
+  $("dt-slug").textContent = slug || "—";
+  $("dt-author").textContent = author;
+  $("dt-created").textContent = state.editing?.created_at
+    ? formatDate(state.editing.created_at)
+    : "—";
+  $("dt-updated").textContent = state.editing?.updated_at
+    ? formatDate(state.editing.updated_at)
+    : "—";
+  $("dt-words").textContent = String(words);
+  $("dt-read").textContent = `${minutes} min`;
+  $("dt-cover").textContent = image
+    ? state.imagePath
+      ? "Local file (uploads on save)"
+      : "URL set"
+    : "None";
+
+  $("pane-stat").textContent = words ? `${words} words · ${minutes} min` : "";
+  $("crumb-current").textContent = title || (state.editing ? "Untitled" : "Posts");
+  $("composer-hint").textContent = title
+    ? `${published ? "Live" : "Draft"} · ${title}`
+    : "Select a post, or press ＋ New post to start writing.";
+}
+
+function resetPreview() {
+  $("pv-kicker").textContent = "/stories/…";
+  $("pv-title").textContent = "Untitled post";
+  $("pv-excerpt").textContent = "";
+  $("pv-excerpt").classList.add("hidden");
+  $("pv-image").removeAttribute("src");
+  $("pv-image").classList.add("hidden");
+  $("pv-body").innerHTML =
+    '<p class="preview-placeholder">Select a post to preview it here.</p>';
+  $("pv-meta").textContent = "";
+  $("pane-stat").textContent = "";
+  $("crumb-current").textContent = "Posts";
+  $("composer-hint").textContent =
+    "Select a post, or press ＋ New post to start writing.";
+
+  for (const id of [
+    "dt-status",
+    "dt-slug",
+    "dt-author",
+    "dt-created",
+    "dt-updated",
+    "dt-read",
+    "dt-cover",
+  ]) {
+    $(id).textContent = "—";
+  }
+  $("dt-status").textContent = "Draft";
+  $("dt-words").textContent = "0";
+}
+
 function updateEditorMeta() {
   const words = wordCount($("f-content").value);
   const minutes = Math.max(1, Math.round(words / 200));
@@ -118,6 +218,8 @@ function updateEditorMeta() {
   const chip = $("publish-state");
   chip.textContent = live ? "Live" : "Draft";
   chip.classList.toggle("live", live);
+
+  renderPreview();
 }
 
 function renderFilters() {
@@ -166,8 +268,11 @@ async function init() {
 async function enterMain() {
   state.signedIn = true;
   $("user-email").textContent = state.userEmail;
+  $("user-email").title = state.userEmail;
+  $("user-initial").textContent = (state.userEmail || "A").charAt(0).toUpperCase();
   show("main");
   await loadPosts();
+  if (!state.editing) showEmpty();
 }
 
 async function loadPosts() {
@@ -215,12 +320,17 @@ function renderList() {
         <button class="post-item ${
           state.editing?.id === p.id ? "active" : ""
         }" data-id="${escapeHtml(p.id)}" type="button">
-          <span class="pi-title">${escapeHtml(p.title || "Untitled")}</span>
-          <span class="pi-meta">
-            <span class="dot ${p.published ? "pub" : ""}"></span>
-            <span>${p.published ? "Published" : "Draft"}</span>
-            <span>·</span>
-            <span>${escapeHtml(formatDate(p.created_at))}</span>
+          <span class="pi-icon">${escapeHtml(
+            (p.title || "?").trim().charAt(0).toUpperCase() || "?",
+          )}</span>
+          <span class="pi-body">
+            <span class="pi-title">${escapeHtml(p.title || "Untitled")}</span>
+            <span class="pi-meta">
+              <span class="dot ${p.published ? "pub" : ""}"></span>
+              <span>${p.published ? "Published" : "Draft"}</span>
+              <span>·</span>
+              <span>${escapeHtml(formatDate(p.created_at))}</span>
+            </span>
           </span>
         </button>`,
       )
@@ -229,7 +339,7 @@ function renderList() {
 
   const total = state.posts.length;
   const published = state.posts.filter((p) => p.published).length;
-  $("list-footer").textContent = `${total} post${total === 1 ? "" : "s"} · ${published} published`;
+  $("list-footer").textContent = `${total}`;
   renderFilters();
 }
 
@@ -242,7 +352,9 @@ function showEmpty() {
   state.imagePath = null;
   $("editor-empty").classList.remove("hidden");
   $("editor-form").classList.add("hidden");
+  $("btn-save").disabled = true;
   setDirty(false);
+  resetPreview();
   renderList();
 }
 
@@ -289,6 +401,7 @@ function fillEditor(post) {
   $("f-published").checked = !!p.published;
 
   $("btn-delete").classList.toggle("hidden", !post);
+  $("btn-save").disabled = false;
   renderImagePreview();
   setSaveHint(post ? "" : "Saved as a draft until you tick Published.");
   updateEditorMeta();
@@ -330,9 +443,8 @@ async function savePost() {
   }
 
   const btn = $("btn-save");
-  const original = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "Saving…";
+  btn.classList.add("busy");
 
   await guard(async () => {
     const payload = {
@@ -367,7 +479,7 @@ async function savePost() {
   });
 
   btn.disabled = false;
-  btn.textContent = original;
+  btn.classList.remove("busy");
 }
 
 async function removePost() {
@@ -470,6 +582,52 @@ $("btn-view-site").addEventListener("click", () => {
 
 $("btn-new").addEventListener("click", newPost);
 $("btn-empty-new").addEventListener("click", newPost);
+$("nav-new").addEventListener("click", newPost);
+
+$("nav-home").addEventListener("click", () => {
+  $("search").value = "";
+  state.filter = "all";
+  showEmpty();
+});
+
+$("nav-search").addEventListener("click", () => {
+  $("search").focus();
+  $("search").select();
+});
+
+/* Window chrome */
+for (const [id, action] of [
+  ["win-min", "minimize"],
+  ["win-max", "maximize"],
+  ["win-close", "close"],
+]) {
+  $(id).addEventListener("click", () => bridge.windowControl(action));
+}
+
+$("titlebar").addEventListener("dblclick", (event) => {
+  if (event.target.closest("button")) return;
+  bridge.windowControl("maximize");
+});
+
+$("btn-sidebar").addEventListener("click", () => {
+  document.querySelector(".shell").classList.toggle("no-sidebar");
+});
+
+$("btn-panel").addEventListener("click", () => {
+  document.querySelector(".shell").classList.toggle("no-panel");
+});
+
+/* Preview / details tabs */
+for (const tab of document.querySelectorAll(".tab")) {
+  tab.addEventListener("click", () => {
+    const name = tab.dataset.tab;
+    for (const other of document.querySelectorAll(".tab")) {
+      other.classList.toggle("active", other === tab);
+    }
+    $("tab-preview").classList.toggle("hidden", name !== "preview");
+    $("tab-details").classList.toggle("hidden", name !== "details");
+  });
+}
 
 $("post-list").addEventListener("click", (event) => {
   const item = event.target.closest(".post-item");

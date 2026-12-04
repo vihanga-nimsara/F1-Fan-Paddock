@@ -339,6 +339,17 @@ ipcMain.handle("shell:open", (_event, url) => {
   return { ok: true };
 });
 
+ipcMain.handle("window:control", (event, action) => {
+  const target = BrowserWindow.fromWebContents(event.sender) || win;
+  if (!target) return { ok: false };
+  if (action === "minimize") target.minimize();
+  else if (action === "maximize") {
+    if (target.isMaximized()) target.unmaximize();
+    else target.maximize();
+  } else if (action === "close") target.close();
+  return { ok: true, maximized: target.isMaximized() };
+});
+
 /* -------------------------------------------------------------------------- */
 /* Window                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -349,7 +360,9 @@ function createWindow() {
     height: 860,
     minWidth: 1040,
     minHeight: 680,
-    backgroundColor: "#0b0d12",
+    backgroundColor: "#000000",
+    frame: false,
+    titleBarStyle: "hidden",
     autoHideMenuBar: true,
     title: "F1 Paddock Admin",
     webPreferences: {
