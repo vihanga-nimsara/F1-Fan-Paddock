@@ -399,6 +399,42 @@ function createWindow() {
     await probe("load");
     setTimeout(() => probe("later"), 2500);
   });
+
+  // Design QA hook: ADMIN_SHOT=<png path> ADMIN_SHOT_STATE=login|setup|main
+  if (process.env.ADMIN_SHOT) {
+    win.webContents.on("did-finish-load", () => {
+      setTimeout(async () => {
+        try {
+          const mode = process.env.ADMIN_SHOT_STATE || "login";
+          if (mode === "main") {
+            await win.webContents.executeJavaScript(`(() => {
+              const now = new Date().toISOString();
+              state.signedIn = true;
+              state.userEmail = "admin@f1paddocksl.com";
+              state.posts = [
+                { id: "a1", title: "Verstappen takes pole in Suzuka thriller", slug: "suzuka-pole", excerpt: "A late lap puts him ahead of Norris.", content: "Sample body.", author: "F1 Paddock SL", image: "", published: true, created_at: now, updated_at: now },
+                { id: "a2", title: "Sprint race: the full classification", slug: "sprint-classification", excerpt: "Every gap, every lap.", content: "Sample body.", author: "F1 Paddock SL", image: "", published: true, created_at: now, updated_at: now },
+                { id: "a3", title: "Paddock notes: engine penalties explained", slug: "engine-penalties", excerpt: "Why the grid shuffles.", content: "Sample body.", author: "F1 Paddock SL", image: "", published: false, created_at: now, updated_at: now },
+                { id: "a4", title: "Rookie watch: the 2026 line-ups", slug: "rookie-watch", excerpt: "Who is moving up.", content: "Sample body.", author: "F1 Paddock SL", image: "", published: false, created_at: now, updated_at: now }
+              ];
+              show("main");
+              editPost("a1");
+              $("toast").classList.add("hidden");
+              return true;
+            })()`);
+          } else if (mode === "setup" || mode === "login") {
+            await win.webContents.executeJavaScript(`show("${mode}")`);
+          }
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          const image = await win.webContents.capturePage();
+          fs.writeFileSync(process.env.ADMIN_SHOT, image.toPNG());
+          debugLog(`[shot] ${process.env.ADMIN_SHOT}`);
+        } catch (error) {
+          debugLog(`[shot-error] ${error?.message || error}`);
+        }
+      }, 2000);
+    });
+  }
 }
 
 app.whenReady().then(() => {

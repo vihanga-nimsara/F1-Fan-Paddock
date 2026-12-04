@@ -69,6 +69,29 @@ For a single portable file only:
 npm run dist:portable
 ```
 
+## UI theme
+
+The interface uses the same design tokens as the OpenCode desktop app:
+
+- surfaces `#0b0b0c` → `#0e0e0f` → `#131314` → `#1c1c1e` → `#2c2c2e` → `#3a3a3c`
+- hairline borders (`rgba(255,255,255,.06)` / `.10` / `.16`)
+- blue accent `#3b5cf6`, text `#f5f5f7` / muted `#a1a1a6` / faint `#6e6e73`
+- radii 2/4/6/8/10 px, Inter for text, IBM Plex Mono for slugs and metadata
+- 13/14/16 px type scale, weight `670` for bold
+
+All of it lives in `renderer/styles.css` under `:root`. Change those variables to
+re-theme the whole app.
+
+For design QA there is a screenshot hook:
+
+```bash
+set ADMIN_SHOT=%TEMP%\shot.png
+set ADMIN_SHOT_STATE=main   # login | setup | main
+npx electron .
+```
+
+It renders the requested view and writes a PNG, without touching the database.
+
 ## Editing flow
 
 1. **+ New post**.
