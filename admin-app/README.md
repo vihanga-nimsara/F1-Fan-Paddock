@@ -18,16 +18,26 @@ A Chromium-based (Electron) desktop app for publishing blog posts to
 
 1. Open your Supabase project → **SQL Editor** → **New query**.
 2. Paste and run everything in [`supabase-setup.sql`](./supabase-setup.sql).
-3. Create the admin user: **Authentication → Users → Add user** (email +
-   password, confirm the email).
-4. Give that user admin rights: open the user → **app_metadata** and add:
-   ```json
-   { "role": "admin" }
+3. Create the admin user: **Authentication → Users → Add user**.
+   - Email: `admin@f1paddocksl.com`
+   - Password: `PaddockAdmin!2026`
+   - Tick **Auto Confirm User** (email sending is not configured on this
+     project, so sign-up/confirmation emails fail).
+4. Give that user admin rights — SQL Editor:
+   ```sql
+   update auth.users
+   set raw_app_meta_data =
+     coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+   where email = 'admin@f1paddocksl.com';
    ```
    This is what the write policies check. Without it the app can sign in but
    cannot save posts.
 5. Make sure the website's `.env.local` / Vercel env has the same
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+> If you already have an account on the Hansaka admin site, it uses the same
+> Supabase project — you can sign in with that account instead, then run step 4
+> for its email.
 
 ## Run it
 

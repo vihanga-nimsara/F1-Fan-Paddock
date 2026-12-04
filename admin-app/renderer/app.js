@@ -1,6 +1,6 @@
 "use strict";
 
-const api = window.api;
+const bridge = window.api;
 
 const state = {
   posts: [],
@@ -83,7 +83,7 @@ function setSaveHint(text) {
 /* -------------------------------------------------------------------------- */
 
 async function init() {
-  const cfg = await guard(() => api.getConfig());
+  const cfg = await guard(() => bridge.getConfig());
   if (!cfg) {
     show("setup");
     return;
@@ -99,7 +99,7 @@ async function init() {
     return;
   }
 
-  const status = await guard(() => api.authStatus());
+  const status = await guard(() => bridge.authStatus());
   if (!status || !status.signedIn) {
     show("login");
     return;
@@ -116,7 +116,7 @@ async function enterMain() {
 }
 
 async function loadPosts() {
-  const posts = await guard(() => api.listPosts());
+  const posts = await guard(() => bridge.listPosts());
   if (!posts) return;
   state.posts = posts;
   renderList();
@@ -278,7 +278,7 @@ async function savePost() {
 
     if (state.imagePath) {
       setSaveHint("Uploading cover image…");
-      const uploaded = await api.uploadImage({
+      const uploaded = await bridge.uploadImage({
         filePath: state.imagePath,
         slug: payload.slug,
       });
@@ -288,7 +288,7 @@ async function savePost() {
       setSaveHint("");
     }
 
-    const saved = await api.savePost(payload);
+    const saved = await bridge.savePost(payload);
     state.editing = saved;
     state.slugTouched = true;
     await loadPosts();
@@ -308,7 +308,7 @@ async function removePost() {
   if (!ok) return;
 
   await guard(async () => {
-    await api.deletePost(state.editing.id);
+    await bridge.deletePost(state.editing.id);
     toast("Post deleted.");
     showEmpty();
     await loadPosts();
@@ -316,7 +316,7 @@ async function removePost() {
 }
 
 async function chooseImage() {
-  const filePath = await guard(() => api.pickImage());
+  const filePath = await guard(() => bridge.pickImage());
   if (!filePath) return;
   state.imagePath = filePath;
   $("f-image").value = "";
@@ -331,7 +331,7 @@ async function chooseImage() {
 $("setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
   guard(async () => {
-    await api.saveConfig({
+    await bridge.saveConfig({
       supabaseUrl: $("setup-url").value.trim(),
       supabaseAnonKey: $("setup-key").value.trim(),
       siteUrl: $("setup-site").value.trim() || "https://www.f1paddocksl.com",
@@ -352,7 +352,7 @@ $("login-form").addEventListener("submit", (event) => {
       btn.disabled = true;
       btn.textContent = "Signing in…";
     }
-    const res = await api.login({
+    const res = await bridge.login({
       email: $("login-email").value.trim(),
       password: $("login-password").value,
     });
@@ -383,7 +383,7 @@ $("btn-settings").addEventListener("click", () => {
 
 $("btn-logout").addEventListener("click", () => {
   guard(async () => {
-    await api.logout();
+    await bridge.logout();
     state.posts = [];
     state.editing = null;
     state.userEmail = "";
@@ -394,7 +394,7 @@ $("btn-logout").addEventListener("click", () => {
 });
 
 $("btn-view-site").addEventListener("click", () => {
-  api.openExternal(state.siteUrl || "https://www.f1paddocksl.com");
+  bridge.openExternal(state.siteUrl || "https://www.f1paddocksl.com");
 });
 
 $("btn-new").addEventListener("click", newPost);

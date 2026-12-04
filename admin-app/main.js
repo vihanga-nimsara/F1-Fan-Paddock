@@ -9,6 +9,19 @@ const { createClient } = require("@supabase/supabase-js");
 app.setName("f1-paddock-admin");
 
 const BUCKET = "blog-images";
+const DEBUG = process.env.ADMIN_DEBUG === "1";
+
+function debugLog(line) {
+  if (!DEBUG) return;
+  try {
+    fs.appendFileSync(
+      path.join(app.getPath("userData"), "debug.log"),
+      `${new Date().toISOString()} ${line}\n`,
+    );
+  } catch {
+    // ignore
+  }
+}
 
 let win = null;
 let supabase = null;
@@ -350,6 +363,41 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   win.on("closed", () => {
     win = null;
+  });
+
+  win.webContents.on("console-message", (event, ...args) => {
+    debugLog(`[console] ${JSON.stringify(args)}`);
+  });
+  win.webContents.on("did-fail-load", (_e, code, desc, url) => {
+    debugLog(`[did-fail-load] ${code} ${desc} ${url}`);
+  });
+  win.webContents.on("preload-error", (_e, preloadPath, error) => {
+    debugLog(`[preload-error] ${preloadPath} ${error?.stack || error}`);
+  });
+  win.webContents.on("render-process-gone", (_e, details) => {
+    debugLog(`[render-process-gone] ${JSON.stringify(details)}`);
+  });
+  win.webContents.on("did-finish-load", async () => {
+    if (!DEBUG) return;
+    const probe = async (tag) => {
+      try {
+        const info = await win.webContents.executeJavaScript(`(() => ({
+          api: typeof window.api,
+          apiKeys: window.api ? Object.keys(window.api) : null,
+          ready: document.readyState,
+          loading: document.getElementById("view-loading")?.className,
+          setup: document.getElementById("view-setup")?.className,
+          login: document.getElementById("view-login")?.className,
+          main: document.getElementById("view-main")?.className,
+          toast: document.getElementById("toast")?.textContent
+        }))()`);
+        debugLog(`[state:${tag}] ${JSON.stringify(info)}`);
+      } catch (error) {
+        debugLog(`[state-error:${tag}] ${error?.message || error}`);
+      }
+    };
+    await probe("load");
+    setTimeout(() => probe("later"), 2500);
   });
 }
 
