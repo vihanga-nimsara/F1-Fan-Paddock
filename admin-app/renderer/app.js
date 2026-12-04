@@ -1,0 +1,448 @@
+"use strict";
+
+const api = window.api;
+
+const state = {
+  posts: [],
+  editing: null, // raw row from Supabase, or null for a new post
+  imagePath: null, // local file chosen but not uploaded yet
+  slugTouched: false,
+  siteUrl: "https://www.f1paddocksl.com",
+  userEmail: "",
+  signedIn: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function show(view) {
+  for (const name of ["loading", "setup", "login", "main"]) {
+    $(`view-${name}`).classList.toggle("hidden", name !== view);
+  }
+}
+
+let toastTimer = null;
+function toast(message, kind = "ok") {
+  const node = $("toast");
+  node.textContent = message;
+  node.className = `toast ${kind}`;
+  node.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.add("hidden"), 4200);
+}
+
+async function guard(fn) {
+  try {
+    return await fn();
+  } catch (error) {
+    toast(error?.message || String(error), "err");
+    return undefined;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function slugify(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90);
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function setSaveHint(text) {
+  $("save-hint").textContent = text || "";
+}
+
+/* -------------------------------------------------------------------------- */
+/* Views                                                                      */
+/* -------------------------------------------------------------------------- */
+
+async function init() {
+  const cfg = await guard(() => api.getConfig());
+  if (!cfg) {
+    show("setup");
+    return;
+  }
+  if (cfg.siteUrl) state.siteUrl = cfg.siteUrl;
+  $("setup-url").value = cfg.supabaseUrl || "";
+  $("setup-key").value = cfg.supabaseAnonKey || "";
+  $("setup-site").value = cfg.siteUrl || state.siteUrl;
+  $("login-email").value = cfg.email || "";
+
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+    show("setup");
+    return;
+  }
+
+  const status = await guard(() => api.authStatus());
+  if (!status || !status.signedIn) {
+    show("login");
+    return;
+  }
+  state.userEmail = status.email || cfg.email || "";
+  await enterMain();
+}
+
+async function enterMain() {
+  state.signedIn = true;
+  $("user-email").textContent = state.userEmail;
+  show("main");
+  await loadPosts();
+}
+
+async function loadPosts() {
+  const posts = await guard(() => api.listPosts());
+  if (!posts) return;
+  state.posts = posts;
+  renderList();
+  if (state.editing?.id) {
+    const fresh = state.posts.find((p) => p.id === state.editing.id);
+    if (fresh) state.editing = fresh;
+  }
+}
+
+function visiblePosts() {
+  const q = $("search").value.trim().toLowerCase();
+  if (!q) return state.posts;
+  return state.posts.filter(
+    (p) =>
+      (p.title || "").toLowerCase().includes(q) ||
+      (p.slug || "").toLowerCase().includes(q),
+  );
+}
+
+function renderList() {
+  const posts = visiblePosts();
+  const list = $("post-list");
+
+  if (!posts.length) {
+    list.innerHTML = `<p class="muted small" style="padding:10px 4px">${
+      state.posts.length ? "No posts match your search." : "No posts yet."
+    }</p>`;
+  } else {
+    list.innerHTML = posts
+      .map(
+        (p) => `
+        <button class="post-item ${
+          state.editing?.id === p.id ? "active" : ""
+        }" data-id="${escapeHtml(p.id)}" type="button">
+          <span class="pi-title">${escapeHtml(p.title || "Untitled")}</span>
+          <span class="pi-meta">
+            <span class="dot ${p.published ? "pub" : ""}"></span>
+            <span>${p.published ? "Published" : "Draft"}</span>
+            <span>·</span>
+            <span>${escapeHtml(formatDate(p.created_at))}</span>
+          </span>
+        </button>`,
+      )
+      .join("");
+  }
+
+  const total = state.posts.length;
+  const published = state.posts.filter((p) => p.published).length;
+  $("list-footer").textContent = `${total} post${total === 1 ? "" : "s"} · ${published} published`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Editor                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function showEmpty() {
+  state.editing = null;
+  state.imagePath = null;
+  $("editor-empty").classList.remove("hidden");
+  $("editor-form").classList.add("hidden");
+  renderList();
+}
+
+function newPost() {
+  state.editing = null;
+  state.imagePath = null;
+  state.slugTouched = false;
+  fillEditor(null);
+  $("editor-empty").classList.add("hidden");
+  $("editor-form").classList.remove("hidden");
+  $("f-title").focus();
+  renderList();
+}
+
+function editPost(id) {
+  const post = state.posts.find((p) => p.id === id);
+  if (!post) return;
+  state.editing = post;
+  state.imagePath = null;
+  state.slugTouched = true;
+  fillEditor(post);
+  $("editor-empty").classList.add("hidden");
+  $("editor-form").classList.remove("hidden");
+  renderList();
+}
+
+function fillEditor(post) {
+  const p = post || {};
+  $("editor-title").textContent = post ? "Edit post" : "New post";
+  $("editor-sub").textContent = post
+    ? `${p.published ? "Published" : "Draft"} · updated ${
+        formatDate(p.updated_at || p.created_at) || "—"
+      }`
+    : "Write something new";
+
+  $("f-title").value = p.title || "";
+  $("f-slug").value = p.slug || "";
+  $("f-excerpt").value = p.excerpt || "";
+  $("f-author").value = p.author || "F1 Paddock SL";
+  $("f-image").value = p.image || "";
+  $("f-content").value = p.content || "";
+  $("f-published").checked = !!p.published;
+
+  $("btn-delete").classList.toggle("hidden", !post);
+  renderImagePreview();
+  setSaveHint(post ? "" : "Saved as a draft until you tick Published.");
+}
+
+function renderImagePreview() {
+  const box = $("image-preview");
+  const img = $("image-preview-img");
+  const src = state.imagePath
+    ? `file:///${state.imagePath.replace(/\\/g, "/")}`
+    : $("f-image").value.trim();
+
+  if (!src) {
+    box.classList.add("hidden");
+    img.removeAttribute("src");
+    return;
+  }
+  img.src = src;
+  box.classList.remove("hidden");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Actions                                                                    */
+/* -------------------------------------------------------------------------- */
+
+async function savePost() {
+  const title = $("f-title").value.trim();
+  if (!title) {
+    toast("Add a title first.", "err");
+    $("f-title").focus();
+    return;
+  }
+  const content = $("f-content").value.trim();
+  if (!content) {
+    toast("The body cannot be empty.", "err");
+    $("f-content").focus();
+    return;
+  }
+
+  const btn = $("btn-save");
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+
+  await guard(async () => {
+    const payload = {
+      id: state.editing?.id || null,
+      title,
+      slug: $("f-slug").value.trim() || slugify(title),
+      excerpt: $("f-excerpt").value,
+      author: $("f-author").value,
+      image: $("f-image").value.trim(),
+      content,
+      published: $("f-published").checked,
+    };
+
+    if (state.imagePath) {
+      setSaveHint("Uploading cover image…");
+      const uploaded = await api.uploadImage({
+        filePath: state.imagePath,
+        slug: payload.slug,
+      });
+      payload.image = uploaded.url;
+      state.imagePath = null;
+      $("f-image").value = uploaded.url;
+      setSaveHint("");
+    }
+
+    const saved = await api.savePost(payload);
+    state.editing = saved;
+    state.slugTouched = true;
+    await loadPosts();
+    fillEditor(saved);
+    toast(saved.published ? "Post published." : "Draft saved.");
+  });
+
+  btn.disabled = false;
+  btn.textContent = original;
+}
+
+async function removePost() {
+  if (!state.editing?.id) return;
+  const ok = window.confirm(
+    `Delete “${state.editing.title}”?\n\nThis cannot be undone.`,
+  );
+  if (!ok) return;
+
+  await guard(async () => {
+    await api.deletePost(state.editing.id);
+    toast("Post deleted.");
+    showEmpty();
+    await loadPosts();
+  });
+}
+
+async function chooseImage() {
+  const filePath = await guard(() => api.pickImage());
+  if (!filePath) return;
+  state.imagePath = filePath;
+  $("f-image").value = "";
+  renderImagePreview();
+  setSaveHint("The image uploads when you save.");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Event wiring                                                               */
+/* -------------------------------------------------------------------------- */
+
+$("setup-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  guard(async () => {
+    await api.saveConfig({
+      supabaseUrl: $("setup-url").value.trim(),
+      supabaseAnonKey: $("setup-key").value.trim(),
+      siteUrl: $("setup-site").value.trim() || "https://www.f1paddocksl.com",
+    });
+    state.siteUrl = $("setup-site").value.trim() || state.siteUrl;
+    toast("Connection saved.");
+    $("login-password").value = "";
+    show("login");
+    $("login-email").focus();
+  });
+});
+
+$("login-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const btn = event.submitter || $("login-form").querySelector('button[type="submit"]');
+  guard(async () => {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Signing in…";
+    }
+    const res = await api.login({
+      email: $("login-email").value.trim(),
+      password: $("login-password").value,
+    });
+    state.userEmail = res.email;
+    $("login-password").value = "";
+    await enterMain();
+  }).finally(() => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Sign in";
+    }
+  });
+});
+
+$("login-settings").addEventListener("click", () => {
+  $("setup-cancel").classList.remove("hidden");
+  show("setup");
+});
+
+$("setup-cancel").addEventListener("click", () =>
+  show(state.signedIn ? "main" : "login"),
+);
+
+$("btn-settings").addEventListener("click", () => {
+  $("setup-cancel").classList.remove("hidden");
+  show("setup");
+});
+
+$("btn-logout").addEventListener("click", () => {
+  guard(async () => {
+    await api.logout();
+    state.posts = [];
+    state.editing = null;
+    state.userEmail = "";
+    state.signedIn = false;
+    show("login");
+    toast("Signed out.");
+  });
+});
+
+$("btn-view-site").addEventListener("click", () => {
+  api.openExternal(state.siteUrl || "https://www.f1paddocksl.com");
+});
+
+$("btn-new").addEventListener("click", newPost);
+$("btn-empty-new").addEventListener("click", newPost);
+
+$("post-list").addEventListener("click", (event) => {
+  const item = event.target.closest(".post-item");
+  if (item && item.dataset.id) editPost(item.dataset.id);
+});
+
+$("search").addEventListener("input", renderList);
+
+$("editor-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  savePost();
+});
+
+$("btn-delete").addEventListener("click", removePost);
+$("btn-pick").addEventListener("click", chooseImage);
+
+$("f-image").addEventListener("input", renderImagePreview);
+
+$("btn-clear-image").addEventListener("click", () => {
+  state.imagePath = null;
+  $("f-image").value = "";
+  renderImagePreview();
+});
+
+$("btn-slug").addEventListener("click", () => {
+  const slug = slugify($("f-title").value);
+  if (slug) {
+    $("f-slug").value = slug;
+    state.slugTouched = true;
+  }
+});
+
+$("f-title").addEventListener("input", () => {
+  if (state.slugTouched) return;
+  const slug = slugify($("f-title").value);
+  if (slug) $("f-slug").value = slug;
+});
+
+$("f-slug").addEventListener("input", () => {
+  state.slugTouched = true;
+});
+
+/* -------------------------------------------------------------------------- */
+/* Boot                                                                       */
+/* -------------------------------------------------------------------------- */
+
+init();

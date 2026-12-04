@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: https: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https:;"
+    />
+    <title>F1 Paddock Admin</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Loading -->
+    <div id="view-loading" class="view center">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- First-run / settings -->
+    <div id="view-setup" class="view center hidden">
+      <div class="auth-card">
+        <div class="brand big">
+          <span class="brand-mark">F1</span>
+          <div>
+            <strong>Paddock Admin</strong>
+            <small>Desktop publisher</small>
+          </div>
+        </div>
+
+        <h1>Connect your project</h1>
+        <p class="muted">
+          Paste the Supabase URL and <strong>anon</strong> key from your project.
+          They are stored only on this PC.
+        </p>
+
+        <form id="setup-form" class="stack">
+          <label>
+            Supabase URL
+            <input id="setup-url" type="url" placeholder="https://xxxx.supabase.co" required />
+          </label>
+          <label>
+            Supabase anon key
+            <input id="setup-key" type="password" placeholder="eyJhbGciOi..." required />
+          </label>
+          <label>
+            Website URL
+            <input id="setup-site" type="url" placeholder="https://www.f1paddocksl.com" />
+          </label>
+          <div class="row-end">
+            <button id="setup-cancel" type="button" class="btn ghost hidden">Cancel</button>
+            <button type="submit" class="btn primary">Save connection</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div id="view-login" class="view center hidden">
+      <div class="auth-card">
+        <div class="brand big">
+          <span class="brand-mark">F1</span>
+          <div>
+            <strong>Paddock Admin</strong>
+            <small>Desktop publisher</small>
+          </div>
+        </div>
+
+        <h1>Sign in</h1>
+        <p class="muted">Use the admin account created in Supabase Authentication.</p>
+
+        <form id="login-form" class="stack">
+          <label>
+            Email
+            <input id="login-email" type="email" autocomplete="username" required />
+          </label>
+          <label>
+            Password
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <div class="row-end">
+            <button id="login-settings" type="button" class="btn ghost">Settings</button>
+            <button type="submit" class="btn primary">Sign in</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main app -->
+    <div id="view-main" class="view app hidden">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">F1</span>
+          <div>
+            <strong>Paddock Admin</strong>
+            <small>Blog publisher</small>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-view-site" class="btn ghost" type="button">View site</button>
+          <span id="user-email" class="muted small"></span>
+          <button id="btn-settings" class="btn ghost" type="button">Settings</button>
+          <button id="btn-logout" class="btn ghost" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <h2>Posts</h2>
+            <button id="btn-new" class="btn primary sm" type="button">+ New post</button>
+          </div>
+          <input id="search" class="search" type="search" placeholder="Search posts…" />
+          <div id="post-list" class="post-list"></div>
+          <div id="list-footer" class="list-footer muted small"></div>
+        </aside>
+
+        <main class="editor">
+          <div id="editor-empty" class="empty">
+            <div class="empty-mark">✍</div>
+            <h3>Nothing selected</h3>
+            <p>Pick a post on the left, or create a new one.</p>
+            <button id="btn-empty-new" class="btn primary" type="button">Write a post</button>
+          </div>
+
+          <form id="editor-form" class="editor-form hidden" autocomplete="off">
+            <div class="editor-head">
+              <div>
+                <h2 id="editor-title">New post</h2>
+                <div id="editor-sub" class="muted small"></div>
+              </div>
+              <div class="editor-actions">
+                <button id="btn-delete" class="btn danger hidden" type="button">
+                  Delete
+                </button>
+                <button type="submit" class="btn primary" id="btn-save">Save post</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <label>
+                Title
+                <input id="f-title" type="text" placeholder="Race weekend recap…" required />
+              </label>
+              <label>
+                Slug (URL)
+                <span class="input-row">
+                  <input id="f-slug" type="text" placeholder="race-weekend-recap" />
+                  <button id="btn-slug" class="btn ghost sm" type="button">Auto</button>
+                </span>
+              </label>
+            </div>
+
+            <label>
+              Excerpt
+              <textarea
+                id="f-excerpt"
+                rows="2"
+                placeholder="One or two lines shown on cards and search results."
+              ></textarea>
+            </label>
+
+            <div class="grid-2">
+              <label>
+                Author
+                <input id="f-author" type="text" value="F1 Paddock SL" />
+              </label>
+              <label>
+                Cover image URL
+                <span class="input-row">
+                  <input id="f-image" type="url" placeholder="https://…" />
+                  <button id="btn-pick" class="btn ghost sm" type="button">Choose…</button>
+                </span>
+              </label>
+            </div>
+
+            <div id="image-preview" class="image-preview hidden">
+              <img id="image-preview-img" alt="Cover preview" />
+              <button id="btn-clear-image" class="btn ghost sm" type="button">Remove</button>
+            </div>
+
+            <label class="grow">
+              Body
+              <textarea
+                id="f-content"
+                class="content"
+                rows="18"
+                placeholder="Write the post here. Separate paragraphs with a blank line."
+                required
+              ></textarea>
+            </label>
+
+            <div class="publish-row">
+              <label class="switch">
+                <input id="f-published" type="checkbox" />
+                <span class="slider"></span>
+                <span class="switch-label">Published (visible on the website)</span>
+              </label>
+              <span id="save-hint" class="muted small"></span>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

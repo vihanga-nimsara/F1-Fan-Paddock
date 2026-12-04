@@ -33,6 +33,7 @@ import AdSlot from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adsense";
 import { getBlogPosts, timeAgo } from "@/lib/blog";
 import { getOwnPosts } from "@/lib/own-posts";
+import { getAuthoredBlogs } from "@/lib/authored-blogs";
 import { getPlaylistVideos, getChannelVideos } from "@/lib/youtube";
 import { getFacebookPageStats } from "@/lib/facebook";
 import { ArrowRight, Flag } from "lucide-react";
@@ -70,10 +71,14 @@ export default async function Home() {
   );
 
   const ownPosts = getOwnPosts();
-  const moreOwn = ownPosts;
+  const authoredBlogs = await getAuthoredBlogs().catch(() => []);
+
+  const paddockPosts = [...authoredBlogs, ...ownPosts].sort(
+    (a, b) => +new Date(b.pubDate) - +new Date(a.pubDate),
+  );
 
   const latestPosts = [
-    ...moreOwn.map((p) => ({
+    ...paddockPosts.map((p) => ({
       id: p.id,
       href: `/stories/${p.id}`,
       image: p.image,

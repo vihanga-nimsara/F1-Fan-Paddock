@@ -1,0 +1,90 @@
+# F1 Paddock Admin (Windows desktop app)
+
+A Chromium-based (Electron) desktop app for publishing blog posts to
+**F1 Paddock SL** without touching code. It writes to the same Supabase
+`blogs` table the website already reads from.
+
+## What it does
+
+- Sign in with a Supabase admin account.
+- Create, edit, publish, unpublish and delete posts.
+- Upload cover images to Supabase Storage (`blog-images` bucket).
+- Write the body as plain paragraphs — blank line = new paragraph, exactly how
+  the website renders `content`.
+- Published posts appear on `/stories` and the homepage automatically (the site
+  reads them live).
+
+## One-time Supabase setup
+
+1. Open your Supabase project → **SQL Editor** → **New query**.
+2. Paste and run everything in [`supabase-setup.sql`](./supabase-setup.sql).
+3. Create the admin user: **Authentication → Users → Add user** (email +
+   password, confirm the email).
+4. Give that user admin rights: open the user → **app_metadata** and add:
+   ```json
+   { "role": "admin" }
+   ```
+   This is what the write policies check. Without it the app can sign in but
+   cannot save posts.
+5. Make sure the website's `.env.local` / Vercel env has the same
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+## Run it
+
+```bash
+cd admin-app
+npm install
+npm start
+```
+
+On first launch paste the Supabase URL + **anon** key (same values as the
+website). They are stored only on that PC
+(`%APPDATA%/f1-paddock-admin/config.json`). Then sign in.
+
+## Build a Windows .exe
+
+```bash
+cd admin-app
+npm run dist
+```
+
+Output goes to `admin-app/dist/`:
+
+- `F1 Paddock Admin Setup 1.0.0.exe` — installer (desktop shortcut included)
+- a portable `.exe` you can copy to another PC
+
+For a single portable file only:
+
+```bash
+npm run dist:portable
+```
+
+## Editing flow
+
+1. **+ New post**.
+2. Title, optional excerpt, author, cover image, body.
+3. Leave **Published** unticked to save a draft, tick it to make the post
+   live.
+4. **Save post**.
+
+## Notes
+
+- The app talks to Supabase directly with the public anon key plus the signed-in
+  user's session. Security is enforced by Supabase Row Level Security, not by
+  hiding a secret in the app.
+- To change the Supabase project later, use **Settings** in the app.
+- If saving fails with a policy error, the admin user is missing
+  `app_metadata.role = "admin"` (step 4).
+
+## Troubleshooting
+
+**“Could not find the table 'public.blogs' in the schema cache”**
+
+The table has not been created in this Supabase project yet. Run
+`supabase-setup.sql` (step 1), then reload the app.
+
+**Sign-in works but saving says “new row violates row-level security policy”**
+
+The signed-in user is missing `app_metadata.role = "admin"` (step 4). Sign out
+and back in after changing it so a fresh token is issued.
+

@@ -21,3 +21,10 @@ dev.log
 # drafts and source docs out of it
 public/*.docx
 BLOG-DEVTO.md
+
+# desktop admin app build output
+admin-app/dist/
+admin-app/out/
+admin-app/node_modules/
+admin-app/*.log
+dev*.log

@@ -9,6 +9,8 @@ import { timeAgo } from "@/lib/blog";
 import { ArrowRight } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({ title: "The Paddock Blog", path: "/stories" });
 
 export default async function StoriesPage() {
