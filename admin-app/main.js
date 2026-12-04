@@ -424,8 +424,18 @@ function createWindow() {
             })()`);
           } else if (mode === "setup" || mode === "login") {
             await win.webContents.executeJavaScript(`show("${mode}")`);
+          } else if (mode === "empty") {
+            await win.webContents.executeJavaScript(
+              `(() => { show("main"); showEmpty(); return true; })()`,
+            );
           }
           await new Promise((resolve) => setTimeout(resolve, 700));
+          if (process.env.ADMIN_SHOT_SCROLL === "bottom") {
+            await win.webContents.executeJavaScript(
+              `(() => { const el = document.querySelector(".editor"); if (el) el.scrollTop = el.scrollHeight; return true; })()`,
+            );
+            await new Promise((resolve) => setTimeout(resolve, 250));
+          }
           const image = await win.webContents.capturePage();
           fs.writeFileSync(process.env.ADMIN_SHOT, image.toPNG());
           debugLog(`[shot] ${process.env.ADMIN_SHOT}`);

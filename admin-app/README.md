@@ -94,11 +94,23 @@ It renders the requested view and writes a PNG, without touching the database.
 
 ## Editing flow
 
-1. **+ New post**.
+1. **+ New post** (or `Ctrl+N`).
 2. Title, optional excerpt, author, cover image, body.
 3. Leave **Published** unticked to save a draft, tick it to make the post
    live.
-4. **Save post**.
+4. **Save post** (`Ctrl+S`).
+
+While editing you get:
+
+- **All / Published / Drafts** filters with live counts in the sidebar
+- a full URL preview under the slug field
+- excerpt length against the 200-character card limit
+- word count and read time (200 words per minute, same as the website)
+- a **Live / Draft** chip and an **Unsaved** badge until you save
+- `Ctrl+F` to jump to search, `Esc` to clear it
+
+Switching posts or starting a new one while there are unsaved edits asks for
+confirmation first.
 
 ## Notes
 

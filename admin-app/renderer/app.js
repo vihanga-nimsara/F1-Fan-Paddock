@@ -10,6 +10,8 @@ const state = {
   siteUrl: "https://www.f1paddocksl.com",
   userEmail: "",
   signedIn: false,
+  filter: "all", // all | published | draft
+  dirty: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -78,6 +80,59 @@ function setSaveHint(text) {
   $("save-hint").textContent = text || "";
 }
 
+function siteBase() {
+  return (state.siteUrl || "https://www.f1paddocksl.com").replace(/\/+$/, "");
+}
+
+function setDirty(value) {
+  state.dirty = value;
+  $("dirty-badge").classList.toggle("hidden", !value);
+}
+
+function confirmDiscard() {
+  if (!state.dirty) return true;
+  return window.confirm("Discard unsaved changes to this post?");
+}
+
+function wordCount(text) {
+  const trimmed = String(text || "").trim();
+  return trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
+}
+
+function updateEditorMeta() {
+  const words = wordCount($("f-content").value);
+  const minutes = Math.max(1, Math.round(words / 200));
+  $("body-stats").textContent = words
+    ? `${words.toLocaleString()} words · ${minutes} min read`
+    : "Empty body";
+
+  const excerpt = $("f-excerpt").value.trim();
+  $("excerpt-count").textContent = `${excerpt.length} / 200`;
+
+  const slug = $("f-slug").value.trim() || slugify($("f-title").value);
+  $("slug-preview").textContent = slug
+    ? `${siteBase()}/stories/${slug}`
+    : "The URL is generated from the title";
+
+  const live = $("f-published").checked;
+  const chip = $("publish-state");
+  chip.textContent = live ? "Live" : "Draft";
+  chip.classList.toggle("live", live);
+}
+
+function renderFilters() {
+  const total = state.posts.length;
+  const published = state.posts.filter((p) => p.published).length;
+  const counts = { all: total, published, draft: total - published };
+  for (const tab of document.querySelectorAll(".filter-tab")) {
+    const key = tab.dataset.filter;
+    tab.classList.toggle("active", key === state.filter);
+    tab.setAttribute("aria-selected", key === state.filter ? "true" : "false");
+    const badge = tab.querySelector(".tab-count");
+    if (badge) badge.textContent = counts[key] ?? 0;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Views                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -128,12 +183,23 @@ async function loadPosts() {
 
 function visiblePosts() {
   const q = $("search").value.trim().toLowerCase();
-  if (!q) return state.posts;
-  return state.posts.filter(
-    (p) =>
+  return state.posts.filter((p) => {
+    if (state.filter === "published" && !p.published) return false;
+    if (state.filter === "draft" && p.published) return false;
+    if (!q) return true;
+    return (
       (p.title || "").toLowerCase().includes(q) ||
-      (p.slug || "").toLowerCase().includes(q),
-  );
+      (p.slug || "").toLowerCase().includes(q) ||
+      (p.excerpt || "").toLowerCase().includes(q)
+    );
+  });
+}
+
+function emptyListMessage() {
+  if (!state.posts.length) return "No posts yet.";
+  if (state.filter === "published") return "No published posts yet.";
+  if (state.filter === "draft") return "No drafts right now.";
+  return "No posts match your search.";
 }
 
 function renderList() {
@@ -141,9 +207,7 @@ function renderList() {
   const list = $("post-list");
 
   if (!posts.length) {
-    list.innerHTML = `<p class="muted small" style="padding:10px 4px">${
-      state.posts.length ? "No posts match your search." : "No posts yet."
-    }</p>`;
+    list.innerHTML = `<p class="muted small" style="padding:10px 4px">${emptyListMessage()}</p>`;
   } else {
     list.innerHTML = posts
       .map(
@@ -166,6 +230,7 @@ function renderList() {
   const total = state.posts.length;
   const published = state.posts.filter((p) => p.published).length;
   $("list-footer").textContent = `${total} post${total === 1 ? "" : "s"} · ${published} published`;
+  renderFilters();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -177,10 +242,12 @@ function showEmpty() {
   state.imagePath = null;
   $("editor-empty").classList.remove("hidden");
   $("editor-form").classList.add("hidden");
+  setDirty(false);
   renderList();
 }
 
 function newPost() {
+  if (!confirmDiscard()) return;
   state.editing = null;
   state.imagePath = null;
   state.slugTouched = false;
@@ -194,6 +261,7 @@ function newPost() {
 function editPost(id) {
   const post = state.posts.find((p) => p.id === id);
   if (!post) return;
+  if (state.editing?.id !== id && !confirmDiscard()) return;
   state.editing = post;
   state.imagePath = null;
   state.slugTouched = true;
@@ -223,6 +291,8 @@ function fillEditor(post) {
   $("btn-delete").classList.toggle("hidden", !post);
   renderImagePreview();
   setSaveHint(post ? "" : "Saved as a draft until you tick Published.");
+  updateEditorMeta();
+  setDirty(false);
 }
 
 function renderImagePreview() {
@@ -322,6 +392,7 @@ async function chooseImage() {
   $("f-image").value = "";
   renderImagePreview();
   setSaveHint("The image uploads when you save.");
+  setDirty(true);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -421,6 +492,7 @@ $("btn-clear-image").addEventListener("click", () => {
   state.imagePath = null;
   $("f-image").value = "";
   renderImagePreview();
+  setDirty(true);
 });
 
 $("btn-slug").addEventListener("click", () => {
@@ -439,6 +511,62 @@ $("f-title").addEventListener("input", () => {
 
 $("f-slug").addEventListener("input", () => {
   state.slugTouched = true;
+});
+
+/* Sidebar filters */
+$("post-filters").addEventListener("click", (event) => {
+  const tab = event.target.closest(".filter-tab");
+  if (!tab) return;
+  state.filter = tab.dataset.filter;
+  renderList();
+});
+
+/* Live metadata + unsaved marker */
+function markDirty() {
+  setDirty(true);
+  updateEditorMeta();
+}
+
+for (const id of [
+  "f-title",
+  "f-slug",
+  "f-excerpt",
+  "f-author",
+  "f-image",
+  "f-content",
+]) {
+  $(id).addEventListener("input", markDirty);
+}
+$("f-published").addEventListener("change", markDirty);
+
+/* Keyboard shortcuts */
+document.addEventListener("keydown", (event) => {
+  const mod = event.ctrlKey || event.metaKey;
+  const key = String(event.key || "").toLowerCase();
+
+  if (mod && key === "s") {
+    event.preventDefault();
+    if (!$("editor-form").classList.contains("hidden")) savePost();
+    return;
+  }
+  if (mod && key === "n") {
+    event.preventDefault();
+    if (state.signedIn) newPost();
+    return;
+  }
+  if (mod && key === "f") {
+    event.preventDefault();
+    if (state.signedIn) {
+      $("search").focus();
+      $("search").select();
+    }
+    return;
+  }
+  if (key === "escape" && document.activeElement === $("search")) {
+    $("search").value = "";
+    renderList();
+    $("search").blur();
+  }
 });
 
 /* -------------------------------------------------------------------------- */

@@ -114,6 +114,17 @@
             <button id="btn-new" class="btn primary sm" type="button">+ New post</button>
           </div>
           <input id="search" class="search" type="search" placeholder="Search posts…" />
+          <div id="post-filters" class="filter-tabs" role="tablist">
+            <button class="filter-tab active" data-filter="all" type="button" role="tab">
+              All <span class="tab-count" data-count="all">0</span>
+            </button>
+            <button class="filter-tab" data-filter="published" type="button" role="tab">
+              Published <span class="tab-count" data-count="published">0</span>
+            </button>
+            <button class="filter-tab" data-filter="draft" type="button" role="tab">
+              Drafts <span class="tab-count" data-count="draft">0</span>
+            </button>
+          </div>
           <div id="post-list" class="post-list"></div>
           <div id="list-footer" class="list-footer muted small"></div>
         </aside>
@@ -124,12 +135,20 @@
             <h3>Nothing selected</h3>
             <p>Pick a post on the left, or create a new one.</p>
             <button id="btn-empty-new" class="btn primary" type="button">Write a post</button>
+            <div class="shortcut-hints">
+              <span><kbd>Ctrl</kbd><kbd>N</kbd> new post</span>
+              <span><kbd>Ctrl</kbd><kbd>F</kbd> search</span>
+              <span><kbd>Ctrl</kbd><kbd>S</kbd> save</span>
+            </div>
           </div>
 
           <form id="editor-form" class="editor-form hidden" autocomplete="off">
             <div class="editor-head">
               <div>
-                <h2 id="editor-title">New post</h2>
+                <div class="editor-title-row">
+                  <h2 id="editor-title">New post</h2>
+                  <span id="dirty-badge" class="badge hidden">Unsaved</span>
+                </div>
                 <div id="editor-sub" class="muted small"></div>
               </div>
               <div class="editor-actions">
@@ -151,6 +170,7 @@
                   <input id="f-slug" type="text" placeholder="race-weekend-recap" />
                   <button id="btn-slug" class="btn ghost sm" type="button">Auto</button>
                 </span>
+                <span id="slug-preview" class="field-hint mono"></span>
               </label>
             </div>
 
@@ -161,6 +181,7 @@
                 rows="2"
                 placeholder="One or two lines shown on cards and search results."
               ></textarea>
+              <span id="excerpt-count" class="field-hint right"></span>
             </label>
 
             <div class="grid-2">
@@ -191,6 +212,7 @@
                 placeholder="Write the post here. Separate paragraphs with a blank line."
                 required
               ></textarea>
+              <span id="body-stats" class="field-hint"></span>
             </label>
 
             <div class="publish-row">
@@ -199,7 +221,10 @@
                 <span class="slider"></span>
                 <span class="switch-label">Published (visible on the website)</span>
               </label>
-              <span id="save-hint" class="muted small"></span>
+              <div class="publish-meta">
+                <span id="publish-state" class="chip">Draft</span>
+                <span id="save-hint" class="muted small"></span>
+              </div>
             </div>
           </form>
         </main>
