@@ -117,16 +117,26 @@ export default async function BlogPostPage({
 
             {/* Full text — mid-article unit sits about a third in */}
             <div className="flex flex-col gap-5">
-              {own.content.map((paragraph, i, all) => (
-                <div key={i} className="contents">
-                  <p className="m-0 text-[16px] leading-[1.7] text-pebble">
-                    {paragraph}
-                  </p>
-                  {i === Math.max(1, Math.floor(all.length / 3)) && (
-                    <AdSlot slot={AD_SLOTS.article} className="my-2" />
-                  )}
-                </div>
-              ))}
+              {own.contentHtml ? (
+                <>
+                  <div
+                    className="own-richtext"
+                    dangerouslySetInnerHTML={{ __html: own.contentHtml }}
+                  />
+                  <AdSlot slot={AD_SLOTS.article} className="my-2" />
+                </>
+              ) : (
+                own.content.map((paragraph, i, all) => (
+                  <div key={i} className="contents">
+                    <p className="m-0 text-[16px] leading-[1.7] text-pebble">
+                      {paragraph}
+                    </p>
+                    {i === Math.max(1, Math.floor(all.length / 3)) && (
+                      <AdSlot slot={AD_SLOTS.article} className="my-2" />
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </article>
 

@@ -23,8 +23,90 @@ function estimateReadTime(content: string): string {
   return `${minutes} min read`;
 }
 
+/**
+ * The desktop studio stores a small HTML subset. The website renders it with
+ * `dangerouslySetInnerHTML`, so keep the allowlist in sync with
+ * apps/desktop/src/renderer/src/components/RichText.tsx and strip everything
+ * else here (attributes, scripts, unknown tags).
+ */
+const RICH_TAGS = new Set([
+  "p",
+  "br",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "h2",
+  "h3",
+  "a",
+]);
+
+const RICH_BODY = /<(p|h[23]|ul|ol|blockquote|div|br)\b/i;
+
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function sanitizeRichHtml(input: string): string {
+  const cleaned = input
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(
+      /<(script|style|iframe|object|embed|svg|math|form|input|textarea|select|button)[\s\S]*?<\/\1\s*>/gi,
+      ""
+    )
+    .replace(
+      /<(script|style|iframe|object|embed|svg|math|form|input|textarea|select|button)\b[^>]*\/?>/gi,
+      ""
+    );
+
+  return cleaned.replace(
+    /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g,
+    (_match, closing: string, rawTag: string, rawAttrs: string) => {
+      const tag = rawTag.toLowerCase();
+      if (!RICH_TAGS.has(tag)) return "";
+      if (closing) return `</${tag}>`;
+      if (tag === "a") {
+        const hrefMatch = rawAttrs.match(
+          /href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
+        );
+        const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "").trim();
+        if (!/^(https?:|mailto:)/i.test(href)) return "";
+        return `<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer">`;
+      }
+      return `<${tag}>`;
+    }
+  );
+}
+
+function richHtmlToText(html: string): string {
+  return html
+    .replace(/<\/(p|h[23]|ul|ol|blockquote|li|div)\s*>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function toOwnPost(row: AuthoredBlogRow): OwnPost {
-  const paragraphs = row.content
+  const isRich = RICH_BODY.test(row.content);
+  const contentHtml = isRich ? sanitizeRichHtml(row.content) : undefined;
+  const plain = isRich ? richHtmlToText(contentHtml ?? "") : row.content;
+  const paragraphs = plain
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter(Boolean);
@@ -35,7 +117,8 @@ function toOwnPost(row: AuthoredBlogRow): OwnPost {
     excerpt: row.excerpt ?? "",
     content: paragraphs.length
       ? paragraphs
-      : [row.content],
+      : [plain],
+    contentHtml,
     image: row.image ?? undefined,
     author: {
       name: authorName,
@@ -46,7 +129,7 @@ function toOwnPost(row: AuthoredBlogRow): OwnPost {
       avatar: authorName === "F1 Paddock SL" ? "/images/Logo.png" : undefined,
     },
     pubDate: row.created_at,
-    readTime: estimateReadTime(row.content),
+    readTime: estimateReadTime(plain),
     comments: [],
   };
 }

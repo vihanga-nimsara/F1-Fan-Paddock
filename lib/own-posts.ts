@@ -18,6 +18,8 @@ export type OwnPost = {
   title: string;
   excerpt: string;
   content: string[];
+  /** Sanitized HTML body for posts written in the rich-text studio. */
+  contentHtml?: string;
   image?: string;
   author: OwnPostAuthor;
   pubDate: string;

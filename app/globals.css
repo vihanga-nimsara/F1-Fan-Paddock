@@ -515,3 +515,104 @@ html::-webkit-scrollbar-thumb {
   .js-reveal [data-reveal] { opacity: 1; }
   .js-reveal [data-reveal].is-visible { animation: none; }
 }
+/* ------------------------------------------------------------------ */
+/* Authored story body (rich-text studio)                              */
+/* ------------------------------------------------------------------ */
+
+.own-richtext {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--foreground);
+}
+
+.own-richtext > :first-child {
+  margin-top: 0;
+}
+
+.own-richtext p {
+  margin: 0;
+}
+
+.own-richtext h2 {
+  margin: 14px 0 0;
+  font-family: var(--font-headline, inherit);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.own-richtext h3 {
+  margin: 10px 0 0;
+  font-family: var(--font-headline, inherit);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+.own-richtext strong,
+.own-richtext b {
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.own-richtext em,
+.own-richtext i {
+  font-style: italic;
+}
+
+.own-richtext u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.own-richtext ul,
+.own-richtext ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.own-richtext ul {
+  list-style: disc outside;
+}
+
+.own-richtext ol {
+  list-style: decimal outside;
+}
+
+.own-richtext li {
+  display: list-item;
+  margin: 6px 0;
+  padding-left: 2px;
+}
+
+.own-richtext li::marker {
+  color: var(--f1red);
+}
+
+.own-richtext blockquote {
+  margin: 6px 0;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--f1red);
+  color: var(--ink-78);
+  font-style: italic;
+}
+
+.own-richtext a {
+  color: var(--f1red);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.own-richtext a:hover {
+  opacity: 0.82;
+}
+
+.own-richtext br {
+  content: "";
+}
