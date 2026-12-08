@@ -8,6 +8,7 @@ import {
   Poppins,
 } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 import Footer from "@/components/Footer";
@@ -201,6 +202,7 @@ export default function RootLayout({
             <ScrollReveal />
           </MuiProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
