@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { timeAgo } from "@/lib/blog";
+import GhostCompleteRaw from "@/components/reactbits/GhostComplete";
+const GhostComplete = GhostCompleteRaw as unknown as React.ComponentType<Record<string, unknown>>;
 
 type Comment = {
   id: string;
@@ -23,8 +25,7 @@ export default function CommentSection({
   const [status, setStatus] = useState<"idle" | "posting" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("Something went wrong — try again.");
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function postComment() {
     if (!author.trim() || !text.trim() || status === "posting") return;
     setStatus("posting");
     try {
@@ -46,6 +47,11 @@ export default function CommentSection({
       return;
     }
     setStatus("idle");
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    await postComment();
   }
 
   return (
@@ -96,15 +102,29 @@ export default function CommentSection({
           required
           className="rounded-lg border border-pebble-15 bg-carbon-deep px-3 py-2 font-body text-sm text-pebble placeholder:text-pebble-40 focus:border-f1red focus:outline-none"
         />
-        <textarea
+        <GhostComplete
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={setText}
           placeholder="Add to the paddock chat…"
-          maxLength={1000}
-          rows={3}
-          required
-          className="resize-none rounded-lg border border-pebble-15 bg-carbon-deep px-3 py-2 font-body text-sm text-pebble placeholder:text-pebble-40 focus:border-f1red focus:outline-none"
+          ariaLabel="Comment"
+          background="transparent"
+          editorColor="var(--background)"
+          accent="#e10600"
+          width={560}
+          radius={16}
+          suggestions={[
+            "What a race! That final stint was unreal.",
+            "Great breakdown, really helpful for a new fan.",
+            "Thanks for the recap — hoping for a closer fight next weekend.",
+            "Brilliant drive. Can't wait for the next round.",
+          ]}
+          onSend={async () => {
+            if (!text.trim()) throw new Error("Write a comment first.");
+            if (!author.trim()) throw new Error("Add your name above first.");
+            await postComment();
+          }}
         />
+
         {status === "error" && (
           <p className="m-0 text-xs text-f1red">{errorMsg}</p>
         )}

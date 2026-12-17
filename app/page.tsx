@@ -29,6 +29,8 @@ import MustWatchVideos from "@/components/MustWatchVideos";
 import FeaturedStorySlider from "@/components/FeaturedStorySlider";
 import FbChatWidget from "@/components/FbChatWidget";
 import FavouriteDrivers from "@/components/FavouriteDrivers";
+import ActivityRibbonRaw from "@/components/reactbits/ActivityRibbon";
+const ActivityRibbon = ActivityRibbonRaw as unknown as React.ComponentType<Record<string, unknown>>;
 import AdSlot from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adsense";
 import { getBlogPosts, timeAgo } from "@/lib/blog";
@@ -45,7 +47,7 @@ export const dynamic = "force-dynamic";
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="mb-7 flex items-end border-b border-border pb-4">
+    <div className="mb-7 flex items-end justify-between gap-4">
       <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight md:text-3xl">
         {title}
       </h2>
@@ -321,6 +323,28 @@ export default async function Home() {
             </Button>
           </section>
 
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="m-0 font-heading text-base font-bold tracking-tight">
+              Title race <span className="text-muted-foreground">· top 5</span>
+            </h3>
+            <p className="mb-3 mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              Scrub the ribbon to compare points across the top five.
+            </p>
+            <ActivityRibbon
+              data={driverRows.slice(0, 5).map((d) => ({
+                label: d.name.split(" ").slice(-1)[0],
+                value: Number(d.points) || 0,
+              }))}
+              label="Top 5 points"
+              unit="pts"
+              color="#e10600"
+              width={280}
+              height={104}
+              showGrid={false}
+              showRange={false}
+            />
+          </section>
+
           <FavouriteDrivers
             drivers={driverRows.slice(0, 5).map((d) => ({
               id: d.name,
@@ -382,7 +406,7 @@ export default async function Home() {
       )}
 
       {/* ------------------------------ Championship tables ------------------------------ */}
-      <section className="border-y border-border bg-[#0A0A0A] py-16">
+      <section className="bg-[#0A0A0A] py-16">
         <Container className="grid items-start gap-10 md:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
             <SectionHeading title="Drivers' Championship" />

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { flagImage } from "@/lib/f1";
 import { DottedMap } from "@/components/ui/dotted-map";
-import { TDropdown } from "@/components/ui/TDropdown";
+import GlideSelectRaw from "@/components/reactbits/GlideSelect";
+const GlideSelect = GlideSelectRaw as unknown as React.ComponentType<Record<string, unknown>>;
 
 type UpcomingRace = {
   round?: number;
@@ -219,19 +220,20 @@ export default function RaceCountdown({
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pebble-50">
                 Countdown to
               </span>
-              <TDropdown
+              <GlideSelect
                 ariaLabel="Countdown race"
-                align="left"
-                triggerContent={
-                  <span>
-                    Rd {active.round} · {active.raceName}
-                  </span>
-                }
-                items={items.map((it, i) => ({
+                options={items.map((it, i) => ({
+                  value: String(i),
                   label: `Rd ${it.round} · ${it.raceName}`,
-                  active: i === activeIdx,
-                  onSelect: () => setActiveIdx(i),
                 }))}
+                value={String(activeIdx)}
+                onChange={(v: string) => setActiveIdx(Number(v))}
+                showTags={false}
+                accentColor="#e10600"
+                surfaceColor="#16161d"
+                highlightColor="#26262e"
+                textColor="#f5f5f7"
+                menuWidth={280}
               />
             </div>
           )}
