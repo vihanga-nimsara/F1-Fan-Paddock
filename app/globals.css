@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./motion.css";
 
 /* Bagovick — custom display face for the hero title. Served from /public. */
 @font-face {
@@ -49,10 +50,11 @@
 
 @theme {
   /* Fonts */
-  --font-display: var(--font-geist), "Geist", var(--font-sinhala), system-ui, sans-serif;
-  --font-heading: var(--font-geist), "Geist", var(--font-gemunu), var(--font-sinhala), system-ui, sans-serif;
-  --font-heading-big: var(--font-poppins), "Poppins", var(--font-geist), "Geist", var(--font-gemunu), var(--font-sinhala), system-ui, sans-serif;
-  --font-body: var(--font-geist), "Geist", var(--font-sinhala), system-ui, sans-serif;
+  --font-native: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-native), var(--font-sinhala), sans-serif;
+  --font-heading: var(--font-native), var(--font-gemunu), var(--font-sinhala), sans-serif;
+  --font-heading-big: var(--font-native), var(--font-gemunu), var(--font-sinhala), sans-serif;
+  --font-body: var(--font-native), var(--font-sinhala), sans-serif;
   --font-timer: var(--font-f1), "Russo One", system-ui, sans-serif;
   --font-f1-display: "Formula1 Display-Black", var(--font-f1), "Russo One", system-ui, sans-serif;
 
@@ -361,7 +363,7 @@
 /* ------------------------------------------------------------------ */
 
 .font-headline {
-  font-family: var(--font-heading-big), "Poppins", "Geist", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-heading-big), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Poppins is a geometric sans; keep optical sizing automatic for headlines. */

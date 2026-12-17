@@ -2,15 +2,10 @@
 
 import { memo, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { flagImage } from "@/lib/f1";
 import { DottedMap } from "@/components/ui/dotted-map";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
+import { TDropdown } from "@/components/ui/TDropdown";
 
 type UpcomingRace = {
   round?: number;
@@ -224,32 +219,20 @@ export default function RaceCountdown({
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pebble-50">
                 Countdown to
               </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="pressable flex cursor-pointer items-center gap-2 rounded-lg border border-pebble-40 bg-card py-1.5 pl-2.5 pr-2.5 text-[13px] font-medium text-pebble shadow-sm outline-none transition-refined hover:border-f1red/60 focus-visible:border-f1red/60"
-                  >
-                    <span>
-                      Rd {active.round} · {active.raceName}
-                    </span>
-                    <ChevronDown className="size-3.5 text-pebble-50" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="min-w-[180px]">
-                  {items.map((it, i) => (
-                    <DropdownMenuItem
-                      key={i}
-                      onClick={() => setActiveIdx(i)}
-                      className={
-                        i === activeIdx ? "font-semibold text-f1red" : undefined
-                      }
-                    >
-                      Rd {it.round} · {it.raceName}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <TDropdown
+                ariaLabel="Countdown race"
+                align="left"
+                triggerContent={
+                  <span>
+                    Rd {active.round} · {active.raceName}
+                  </span>
+                }
+                items={items.map((it, i) => ({
+                  label: `Rd ${it.round} · ${it.raceName}`,
+                  active: i === activeIdx,
+                  onSelect: () => setActiveIdx(i),
+                }))}
+              />
             </div>
           )}
         </div>

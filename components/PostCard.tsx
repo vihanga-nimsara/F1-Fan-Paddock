@@ -1,7 +1,4 @@
-import Link from "next/link";
-import { MediaFallback } from "@/components/f1kit";
-import { SourceBadge } from "@/components/source-badge";
-import { cn } from "@/lib/utils";
+import { XCard } from "@/components/ui/XCard";
 
 export default function PostCard({
   href,
@@ -12,6 +9,9 @@ export default function PostCard({
   meta,
   className,
   imageClassName,
+  author,
+  timestamp,
+  readTime,
 }: {
   href: string;
   image?: string;
@@ -21,44 +21,30 @@ export default function PostCard({
   meta?: React.ReactNode;
   className?: string;
   imageClassName?: string;
+  author?: string;
+  timestamp?: string;
+  readTime?: string;
 }) {
+  const external = /^https?:\/\//i.test(href);
+  const authorName = author ?? "F1 Paddock SL";
+  const handle =
+    tag === "Facebook" ? "f1paddocksl" : authorName.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 18) || "paddock";
+
   return (
-    <Link
+    <XCard
       href={href}
-      className={cn(
-        "group flex flex-col overflow-hidden rounded-xl border border-foreground/10 bg-card text-card-foreground hover:border-foreground/20",
-        className,
-      )}
-    >
-      <div className={cn("relative w-full overflow-hidden bg-muted", imageClassName ?? "aspect-[16/9]")}>
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <MediaFallback label={tag?.[0]} sublabel={tag} />
-        )}
-        {tag && <SourceBadge tag={tag} className="absolute left-3 top-3 z-10" />}
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="m-0 line-clamp-2 font-heading text-[17px] font-bold leading-snug tracking-tight">
-          {title}
-        </h3>
-        {excerpt && (
-          <p className="m-0 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-            {excerpt}
-          </p>
-        )}
-        {meta && (
-          <div className="mt-auto flex items-center gap-2 pt-2 text-[12px] text-muted-foreground">
-            {meta}
-          </div>
-        )}
-      </div>
-    </Link>
+      authorName={authorName}
+      authorHandle={handle}
+      title={title}
+      excerpt={excerpt}
+      image={image}
+      tag={tag}
+      timestamp={timestamp}
+      readTime={readTime}
+      meta={meta}
+      external={external}
+      className={className}
+      imageClassName={imageClassName}
+    />
   );
 }

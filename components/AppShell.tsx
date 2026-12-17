@@ -3,224 +3,260 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChevronDown,
-  Newspaper,
-  PlayCircle,
-  Home,
-  CalendarDays,
-  Trophy,
-  Users,
-  Radio,
-  Star,
-  Layers,
-  Info,
-  HelpCircle,
-  UserRound,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Navbar,
-  NavBody,
-  NavItems,
-  MobileNav,
-  MobileNavHeader,
-  MobileNavMenu,
-  MobileNavToggle,
-} from "@/components/ui/resizable-navbar";
+import { Menu, X } from "lucide-react";
+import { MorphingNav, type NavSection } from "@/components/ui/MorphingNav";
 import { F1Logo } from "@/components/f1kit";
 import ThemeToggle from "@/components/ThemeToggle";
 import SubscribeDialog from "@/components/SubscribeDialog";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Entry = { label: string; href: string; icon: ReactNode };
+type LinkDef = { label: string; description: string; href: string; icon: ReactNode };
 
-const PRIMARY_NAV: Entry[] = [
-  { label: "Home", href: "/", icon: <Home /> },
-  { label: "Blog", href: "/stories", icon: <Newspaper /> },
-  { label: "News", href: "/news", icon: <Newspaper /> },
-  { label: "Videos", href: "/video", icon: <PlayCircle /> },
-  { label: "Standings", href: "/standings", icon: <Trophy /> },
-  { label: "Schedule", href: "/calendar", icon: <CalendarDays /> },
-];
+const icon = (children: ReactNode) => children;
 
-const MORE_NAV: { label: string; items: Entry[] }[] = [
+const SECTIONS: { label: string; columns?: 1 | 2; links: LinkDef[] }[] = [
+  {
+    label: "Stories",
+    columns: 2,
+    links: [
+      {
+        label: "Stories",
+        description: "Race analysis and paddock tales",
+        href: "/stories",
+        icon: icon(
+          <>
+            <path d="M4 5h11v14H4z" />
+            <path d="M15 8h3a2 2 0 0 1 2 2v9h-5" />
+            <path d="M7 9h5M7 12.5h5M7 16h3" />
+          </>,
+        ),
+      },
+      {
+        label: "News",
+        description: "Latest Formula 1 headlines",
+        href: "/news",
+        icon: icon(<path d="M5 4.5h14v15H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4" />),
+      },
+      {
+        label: "Videos",
+        description: "Highlights and must-watch clips",
+        href: "/video",
+        icon: icon(
+          <>
+            <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+            <path d="m10 9.5 5 2.5-5 2.5z" />
+          </>,
+        ),
+      },
+      {
+        label: "Race reviews",
+        description: "Weekend recaps and verdicts",
+        href: "/reviews",
+        icon: icon(<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z" />),
+      },
+    ],
+  },
   {
     label: "Racing",
-    items: [
-      { label: "Live Timing", href: "/dashboard", icon: <Radio /> },
-      { label: "Drivers", href: "/drivers", icon: <Users /> },
-      { label: "Constructors", href: "/constructors", icon: <Users /> },
-      { label: "Seasons", href: "/seasons", icon: <Layers /> },
-      { label: "Race Reviews", href: "/reviews", icon: <Star /> },
+    links: [
+      {
+        label: "Standings",
+        description: "Drivers and constructors points",
+        href: "/standings",
+        icon: icon(<path d="M7 20V9M12 20V4M17 20v-7M4 20h16" />),
+      },
+      {
+        label: "Schedule",
+        description: "Every race of the season",
+        href: "/calendar",
+        icon: icon(
+          <>
+            <rect x="3.5" y="5" width="17" height="15" rx="2" />
+            <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+          </>,
+        ),
+      },
+      {
+        label: "Live timing",
+        description: "Race weekend live dashboard",
+        href: "/dashboard",
+        icon: icon(
+          <>
+            <circle cx="12" cy="12" r="2" />
+            <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
+          </>,
+        ),
+      },
+      {
+        label: "Seasons",
+        description: "Year-by-year championship archive",
+        href: "/seasons",
+        icon: icon(<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" />),
+      },
     ],
   },
   {
     label: "Paddock",
-    items: [
-      { label: "Team", href: "/team", icon: <UserRound /> },
-      { label: "About", href: "/about", icon: <Info /> },
-      { label: "FAQ", href: "/faq", icon: <HelpCircle /> },
+    columns: 2,
+    links: [
+      {
+        label: "Drivers",
+        description: "Profiles, numbers and form",
+        href: "/drivers",
+        icon: icon(
+          <>
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20a7 7 0 0 1 14 0" />
+          </>,
+        ),
+      },
+      {
+        label: "Constructors",
+        description: "Teams, cars and liveries",
+        href: "/constructors",
+        icon: icon(
+          <>
+            <path d="M4.5 20V9l7.5-5 7.5 5v11" />
+            <path d="M9 20v-6h6v6" />
+          </>,
+        ),
+      },
+      {
+        label: "Team",
+        description: "The people behind the paddock",
+        href: "/team",
+        icon: icon(
+          <>
+            <circle cx="9" cy="8.5" r="3" />
+            <path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M15.5 5.5a3 3 0 0 1 0 6M17.5 14.5a5.5 5.5 0 0 1 3 5" />
+          </>,
+        ),
+      },
+      {
+        label: "FAQ",
+        description: "Answers about the site and F1",
+        href: "/faq",
+        icon: icon(
+          <>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" />
+          </>,
+        ),
+      },
+      {
+        label: "About",
+        description: "Who we are and why we built this",
+        href: "/about",
+        icon: icon(
+          <>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 11v5M12 8h.01" />
+          </>,
+        ),
+      },
     ],
   },
-];
-
-const MOBILE_NAV: { label: string; items: Entry[] }[] = [
-  { label: "Browse", items: PRIMARY_NAV },
-  ...MORE_NAV,
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [subscribeOpen, setSubscribeOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  const sections: NavSection[] = SECTIONS.map((section) => ({
+    label: section.label,
+    columns: section.columns,
+    links: section.links.map((link) => ({
+      title: link.label,
+      description: link.description,
+      href: link.href,
+      icon: link.icon,
+      active: isActive(link.href),
+    })),
+  }));
+
+  const subscribe = (
+    <Button
+      type="button"
+      onClick={() => setSubscribeOpen(true)}
+      className="h-10 rounded-[10px] bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90 active:scale-[0.96]"
+    >
+      Subscribe
+    </Button>
+  );
 
   return (
-    <div
-      className={cn(
-        "flex min-h-screen flex-col bg-background text-foreground pt-14",
-        pathname === "/" ? "lg:pt-0" : "lg:pt-20",
-      )}
-    >
-      <header className="fixed inset-x-0 top-0 z-50 w-full">
-        <Navbar className="fixed inset-x-0 top-0 z-50">
-          {/* Desktop / tablet nav */}
-          <NavBody className="justify-center">
-            <div className="relative z-20 flex items-center gap-4">
-              <Link
-                href="/"
-                className="flex shrink-0 items-center gap-2 rounded-[5px] px-2 py-1.5"
-              >
-                <F1Logo className="h-6 w-auto" />
-                <span className="font-heading text-base font-bold tracking-tight">
-                  F1 Paddock SL
-                </span>
-              </Link>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] w-full max-w-[1280px] items-center gap-4 px-4 md:px-6">
+          <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1.5" aria-label="F1 Paddock SL home">
+            <F1Logo className="h-7 w-auto" />
+            <span className="font-heading text-base font-bold tracking-tight max-[420px]:hidden">
+              F1 Paddock SL
+            </span>
+          </Link>
 
-              <NavItems
-                className="relative flex-none"
-                items={PRIMARY_NAV.map(({ label, href }) => ({
-                  name: label,
-                  link: href,
-                  active: isActive(href),
-                }))}
-              />
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <MorphingNav sections={sections} label="Primary" action={subscribe} />
+          </div>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1 text-muted-foreground hover:text-foreground"
-                  >
-                    More
-                    <ChevronDown className="size-3.5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={18}
-                  className="w-56"
-                >
-                  {MORE_NAV.map((group, i) => (
-                    <div key={group.label}>
-                      {i > 0 && <DropdownMenuSeparator />}
-                      <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
-                      <DropdownMenuGroup>
-                        {group.items.map((item) => (
-                          <DropdownMenuItem key={item.href} asChild>
-                            <Link
-                              href={item.href}
-                              className={cn(
-                                isActive(item.href) && "bg-muted font-medium",
-                              )}
-                            >
-                              <span className="[&_svg]:size-4">
-                                {item.icon}
-                              </span>
-                              {item.label}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuGroup>
-                    </div>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </NavBody>
-
-          {/* Mobile nav */}
-          <MobileNav>
-            <MobileNavHeader className="px-2">
-              <Link href="/" className="flex items-center gap-2">
-                <F1Logo className="h-6 w-auto" />
-                <span className="font-heading text-base font-bold tracking-tight">
-                  F1 Paddock SL
-                </span>
-              </Link>
-              <div className="flex items-center gap-1">
-                <MobileNavToggle
-                  isOpen={mobileMenuOpen}
-                  onClick={() => setMobileMenuOpen((v) => !v)}
-                />
-              </div>
-            </MobileNavHeader>
-            <MobileNavMenu
-              isOpen={mobileMenuOpen}
-              onClose={() => setMobileMenuOpen(false)}
+          <div className="ml-auto flex items-center gap-1.5 lg:hidden">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setSubscribeOpen(true)}
+              className="hidden h-9 rounded-[10px] bg-foreground px-3.5 text-sm font-medium text-background hover:bg-foreground/90 sm:inline-flex"
             >
-              {MOBILE_NAV.map((section) => (
-                <div key={section.label} className="flex w-full flex-col">
-                  <span className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {section.label}
-                  </span>
-                  {section.items.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-[5px] px-3 py-2 text-sm font-medium transition-refined hover:bg-muted",
-                        isActive(item.href)
-                          ? "bg-muted text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      <span className="[&_svg]:size-4">{item.icon}</span>
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              ))}
-              <Button
-                size="sm"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setSubscribeOpen(true);
-                }}
-                className="mt-2 w-full bg-f1red text-white hover:bg-f1red-dark"
-              >
-                Subscribe
-              </Button>
-            </MobileNavMenu>
-          </MobileNav>
-        </Navbar>
+              Subscribe
+            </Button>
+            <button
+              type="button"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((v) => !v)}
+              className="grid size-10 place-items-center rounded-[10px] text-foreground transition-colors hover:bg-muted active:scale-95"
+            >
+              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-border/60 bg-background/95 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden">
+            {sections.map((section) => (
+              <div key={section.label} className="mb-4 flex flex-col gap-1">
+                <span className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  {section.label}
+                </span>
+                {section.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                      link.active
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      {link.icon}
+                    </svg>
+                    {link.title}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pt-[68px]">{children}</main>
 
       <ThemeToggle className="fixed bottom-6 left-6 z-40" />
       <SubscribeDialog open={subscribeOpen} onOpenChange={setSubscribeOpen} />

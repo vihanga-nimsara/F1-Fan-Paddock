@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Script from "next/script";
 import {
   getConstructorStandings,
   getDriverStandings,
@@ -29,6 +28,7 @@ import RaceCountdown from "@/components/RaceCountdown";
 import MustWatchVideos from "@/components/MustWatchVideos";
 import FeaturedStorySlider from "@/components/FeaturedStorySlider";
 import FbChatWidget from "@/components/FbChatWidget";
+import FavouriteDrivers from "@/components/FavouriteDrivers";
 import AdSlot from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adsense";
 import { getBlogPosts, timeAgo } from "@/lib/blog";
@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="mb-5 flex items-end border-b border-border pb-3">
+    <div className="mb-7 flex items-end border-b border-border pb-4">
       <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight md:text-3xl">
         {title}
       </h2>
@@ -152,16 +152,16 @@ export default async function Home() {
       <FeaturedStorySlider posts={ownPosts} />
 
       {/* ------------------------------ Main grid ------------------------------ */}
-      <Container className="grid gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+      <Container className="grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
         {/* Main column */}
-        <div className="flex min-w-0 flex-col gap-14">
+        <div className="flex min-w-0 flex-col gap-20">
           {/* In-feed unit */}
           <AdSlot slot={AD_SLOTS.homepage} />
 
           {/* Latest posts */}
           <section>
             <SectionHeader title="Latest from the Paddock" />
-            <div className="grid gap-6 py-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-8 py-5 sm:grid-cols-2 xl:grid-cols-3">
               {latestPosts.slice(0, 6).map((p) => (
                 <PostCard
                   key={p.id ?? p.href}
@@ -208,7 +208,7 @@ export default async function Home() {
         </div>
 
         {/* Sidebar */}
-        <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-20 lg:self-start">
+        <aside className="flex min-w-0 flex-col gap-7 lg:sticky lg:top-24 lg:self-start">
           <AdSlot slot={AD_SLOTS.sidebar} format="vertical" />
 
           {next && (
@@ -240,7 +240,7 @@ export default async function Home() {
                   ) : null;
                 })()}
               </div>
-              <div className="flex flex-col gap-2 p-5">
+              <div className="flex flex-col gap-2.5 p-6">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-f1red">
                   Next race · Round {next.round}
                 </span>
@@ -261,7 +261,7 @@ export default async function Home() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-f1red/25 bg-f1red/5 p-5">
+          <section className="rounded-2xl border border-f1red/25 bg-f1red/5 p-6">
             <h3 className="m-0 font-heading text-lg font-bold tracking-tight">
               The Paddock newsletter
             </h3>
@@ -274,7 +274,7 @@ export default async function Home() {
 
           {fbStats &&
             (fbStats.followers_count != null || fbStats.fan_count != null) && (
-              <section className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+              <section className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     <span className="relative flex h-2 w-2">
@@ -308,7 +308,7 @@ export default async function Home() {
               </section>
             )}
 
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="rounded-2xl border border-border bg-card p-6">
             <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
               Championship <span className="text-muted-foreground">· Top 5</span>
             </h3>
@@ -321,7 +321,15 @@ export default async function Home() {
             </Button>
           </section>
 
-          <section className="rounded-2xl border border-border bg-muted/40 p-5">
+          <FavouriteDrivers
+            drivers={driverRows.slice(0, 5).map((d) => ({
+              id: d.name,
+              name: d.name,
+              role: d.sub,
+            }))}
+          />
+
+          <section className="rounded-2xl border border-border bg-muted/40 p-6">
             <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
               Browse the paddock
             </h3>
@@ -347,48 +355,11 @@ export default async function Home() {
           </section>
         </aside>
 
-        {/* Facebook — full width */}
-        <section className="flex flex-col gap-5 lg:col-span-2">
-          <SectionHeader title="From Our Facebook" />
-          <div
-            className="sk-ww-facebook-page-posts"
-            data-embed-id="25713675"
-          />
-          <Script
-            src="https://widgets.sociablekit.com/facebook-page-posts/widget.js"
-            defer
-          />
-          {fbPosts.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-3">
-              {fbPosts.slice(0, 3).map((p) => (
-                <PostCard
-                  key={p.link}
-                  href={p.link}
-                  image={p.image}
-                  tag="Facebook"
-                  title={p.title}
-                  excerpt={p.description}
-                  meta={
-                    <>
-                      <span>{p.author}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{timeAgo(p.pubDate)}</span>
-                    </>
-                  }
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-xl border border-dashed text-sm text-muted-foreground">
-              No Facebook posts to show yet — check back soon.
-            </p>
-          )}
-        </section>
-      </Container>
+              </Container>
 
       {/* ------------------------------ Next race countdown ------------------------------ */}
       {next && (
-        <Container className="pb-8">
+        <Container className="pb-16">
           <RaceCountdown
             targetISO={next.dateISO}
             raceName={next.raceName}
@@ -411,15 +382,15 @@ export default async function Home() {
       )}
 
       {/* ------------------------------ Championship tables ------------------------------ */}
-      <section className="border-y border-border bg-[#0A0A0A] py-10">
-        <Container className="grid items-start gap-8 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <section className="border-y border-border bg-[#0A0A0A] py-16">
+        <Container className="grid items-start gap-10 md:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
             <SectionHeading title="Drivers' Championship" />
             <div className="pt-3">
               <StandingsTable rows={driverRows} />
             </div>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
             <SectionHeading title="Constructors' Championship" />
             <div className="pt-3">
               <StandingsTable rows={conRows} />
@@ -429,9 +400,9 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------ Upcoming races ------------------------------ */}
-      <Container className="flex flex-col gap-5 pt-8 pb-8">
+      <Container className="flex flex-col gap-7 pt-14 pb-14">
         <SectionHeader title="Upcoming Races" />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {nextRaces.map((r: Race) => {
             const date = new Date(r.dateISO).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -442,7 +413,7 @@ export default async function Home() {
               <Link
                 key={r.round}
                 href="/calendar"
-                className="group hover-lift flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 hover:shadow-lg hover:shadow-foreground/5"
+                className="group hover-lift flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-6 hover:shadow-lg hover:shadow-foreground/5"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -479,9 +450,9 @@ export default async function Home() {
       </Container>
 
       {/* ------------------------------ Recent results ------------------------------ */}
-      <Container className="flex flex-col gap-5 pb-8">
+      <Container className="flex flex-col gap-7 pb-14">
         <SectionHeader title="Race Weekend" />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {recentRaces.map((r: Race) => {
             const photo = `/images/f1-${((r.round - 1) % 20) + 1}.jpg`;
             const flag = flagImage(r.country);
@@ -518,7 +489,7 @@ export default async function Home() {
                     </span>
                   )}
                 </div>
-                <div className="flex flex-col gap-1 p-4">
+                <div className="flex flex-col gap-1.5 p-5">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     Round {r.round}
                   </span>
@@ -533,7 +504,7 @@ export default async function Home() {
       </Container>
 
       {/* ------------------------------ CTA ------------------------------ */}
-      <Container className="pb-8">
+      <Container className="pb-16">
         <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-2xl px-6 py-8 md:px-10 md:py-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
