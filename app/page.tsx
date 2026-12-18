@@ -21,7 +21,8 @@ import {
   type StandingRow,
 } from "@/components/f1kit";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import PostCard from "@/components/PostCard";
 import NewsletterForm from "@/components/NewsletterForm";
 import RaceCountdown from "@/components/RaceCountdown";
@@ -214,7 +215,8 @@ export default async function Home() {
           <AdSlot slot={AD_SLOTS.sidebar} format="vertical" />
 
           {next && (
-            <section className="overflow-hidden rounded-2xl border border-border bg-card">
+            <Frame className="[--frame-radius:var(--radius-xl)]">
+            <FramePanel className="overflow-hidden p-0">
               <div className="relative flex h-32 items-center justify-center bg-muted p-4">
                 {next.circuitImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -260,10 +262,12 @@ export default async function Home() {
                   <Link href="/calendar">Full schedule</Link>
                 </Button>
               </div>
-            </section>
+            </FramePanel>
+          </Frame>
           )}
 
-          <section className="rounded-2xl border border-f1red/25 bg-f1red/5 p-6">
+          <Frame className="[--frame-radius:var(--radius-xl)]">
+            <FramePanel className="bg-f1red/5">
             <h3 className="m-0 font-heading text-lg font-bold tracking-tight">
               The Paddock newsletter
             </h3>
@@ -272,11 +276,13 @@ export default async function Home() {
               your inbox.
             </p>
             <NewsletterForm compact />
-          </section>
+          </FramePanel>
+          </Frame>
 
           {fbStats &&
             (fbStats.followers_count != null || fbStats.fan_count != null) && (
-              <section className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
+              <Frame className="[--frame-radius:var(--radius-xl)]">
+              <FramePanel className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     <span className="relative flex h-2 w-2">
@@ -307,10 +313,12 @@ export default async function Home() {
                     Follow
                   </Link>
                 </Button>
-              </section>
+              </FramePanel>
+            </Frame>
             )}
 
-          <section className="rounded-2xl border border-border bg-card p-6">
+          <Frame className="[--frame-radius:var(--radius-xl)]">
+            <FramePanel>
             <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
               Championship <span className="text-muted-foreground">· Top 5</span>
             </h3>
@@ -321,9 +329,11 @@ export default async function Home() {
                 <ArrowRight className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </Button>
-          </section>
+          </FramePanel>
+          </Frame>
 
-          <section className="rounded-2xl border border-border bg-card p-6">
+          <Frame className="[--frame-radius:var(--radius-xl)]">
+            <FramePanel>
             <h3 className="m-0 font-heading text-base font-bold tracking-tight">
               Title race <span className="text-muted-foreground">· top 5</span>
             </h3>
@@ -343,7 +353,8 @@ export default async function Home() {
               showGrid={false}
               showRange={false}
             />
-          </section>
+          </FramePanel>
+          </Frame>
 
           <FavouriteDrivers
             drivers={driverRows.slice(0, 5).map((d) => ({
@@ -353,7 +364,8 @@ export default async function Home() {
             }))}
           />
 
-          <section className="rounded-2xl border border-border bg-muted/40 p-6">
+          <Frame className="[--frame-radius:var(--radius-xl)]">
+            <FramePanel>
             <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
               Browse the paddock
             </h3>
@@ -376,7 +388,8 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
-          </section>
+          </FramePanel>
+          </Frame>
         </aside>
 
               </Container>

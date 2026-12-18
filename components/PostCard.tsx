@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { MediaFallback } from "@/components/f1kit";
-import { SourceBadge } from "@/components/source-badge";
+import { Badge } from "@/components/reui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-/* Blog card — modelled on the reference BlogSection item:
-   soft rounded tile, 16:9 cover that scales on hover, meta line,
-   two-line title and three-line description. */
+/* Blog card built on the shadcn Card + ReUI Badge — reference BlogSection
+   proportions: 16:9 cover, meta line, two-line title, three-line excerpt. */
 
 export default function PostCard({
   href,
@@ -33,14 +33,15 @@ export default function PostCard({
   readTime?: string;
 }) {
   const external = /^https?:\/\//i.test(href);
-  const inner = (
-    <>
-      <div
-        className={cn(
-          "relative w-full overflow-hidden rounded-xl bg-muted",
-          imageClassName ?? "aspect-[16/9]",
-        )}
-      >
+  const body = (
+    <Card
+      size="sm"
+      className={cn(
+        "group h-full gap-0 overflow-hidden p-0 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:ring-foreground/25",
+        className,
+      )}
+    >
+      <div className={cn("relative w-full overflow-hidden bg-muted", imageClassName ?? "aspect-[16/9]")}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -52,11 +53,15 @@ export default function PostCard({
         ) : (
           <MediaFallback label={tag?.[0]} sublabel={tag} />
         )}
-        {tag && <SourceBadge tag={tag} className="absolute left-3 top-3 z-10" />}
+        {tag && (
+          <Badge variant="info" size="lg" className="absolute left-3 top-3 z-10 shadow-sm backdrop-blur">
+            {tag}
+          </Badge>
+        )}
       </div>
 
-      <div className="flex flex-col gap-2 px-2 pb-2">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground sm:text-xs">
+      <CardContent className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
           {meta ?? (
             <>
               {author && <span>by {author}</span>}
@@ -71,31 +76,26 @@ export default function PostCard({
             </>
           )}
         </div>
-        <h3 className="line-clamp-2 text-lg font-semibold leading-6 tracking-tight text-foreground transition-colors duration-150 group-hover:text-f1red">
+        <h3 className="m-0 line-clamp-2 text-lg font-semibold leading-6 tracking-tight text-foreground transition-colors duration-200 group-hover:text-f1red">
           {title}
         </h3>
         {excerpt && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{excerpt}</p>
+          <p className="m-0 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{excerpt}</p>
         )}
-      </div>
-    </>
-  );
-
-  const classes = cn(
-    "group flex flex-col gap-2 rounded-xl p-2 transition-colors duration-150 hover:bg-accent/60 active:bg-accent",
-    className,
+      </CardContent>
+    </Card>
   );
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
-        {inner}
+      <a href={href} target="_blank" rel="noopener noreferrer" className="block h-full">
+        {body}
       </a>
     );
   }
   return (
-    <Link href={href} className={classes}>
-      {inner}
+    <Link href={href} className="block h-full">
+      {body}
     </Link>
   );
 }
