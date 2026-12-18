@@ -13,7 +13,6 @@
 // as an asset (packs, illustration or icon sites, or other libraries), or using it to build a competing illustration
 // library.
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { INBOX_SVG } from "./illos-inbox-svg";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -222,15 +221,12 @@ export function IllosNotificationsPopover({
               </section>
             )}
 
-            <div className="relative my-2 overflow-hidden rounded-xl" style={WELL}>
-              <IllosArt svg={INBOX_SVG} className="mx-auto w-[82%] pt-3" />
-              <div className="px-4 pt-1 pb-4 text-center">
-                <p className="text-sm font-medium">{unread ? "That's everything new" : "You're all caught up"}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {earlier.length ? "Earlier notifications are below." : emptyHint}
-                </p>
+            {unread === 0 && earlier.length === 0 && (
+              <div className="px-4 py-6 text-center">
+                <p className="text-sm font-medium">You&apos;re all caught up</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{emptyHint}</p>
               </div>
-            </div>
+            )}
 
             {earlier.length > 0 && (
               <section aria-label="Earlier">
@@ -253,19 +249,7 @@ export default IllosNotificationsPopover;
 /** The illustration's colour roles, taken from your theme tokens so it follows light and dark. `--illos-accent` is
  * its one colour of its own (also the unread dots): the `accent` prop recolours the illustration, the dots and the
  * glow around it. */
-const ROLE_VARS =
-  "[--illos-accent:#e10600] dark:[--illos-accent:#ff4b42] [--illos-ground:var(--card)] [--illos-ink:var(--card-foreground)] [--illos-if-raised:var(--card)] [--illos-if-surface:color-mix(in_oklab,var(--muted)_70%,var(--card))] [--illos-if-line:color-mix(in_oklab,var(--foreground)_16%,var(--card))] [--illos-if-muted:color-mix(in_oklab,var(--muted-foreground)_85%,var(--card))] [--illos-if-bar:color-mix(in_oklab,var(--foreground)_8%,var(--card))] [--illos-if-cursor:var(--card)] [--illos-if-cursor-edge:var(--foreground)] dark:[--illos-if-cursor:var(--foreground)] dark:[--illos-if-cursor-edge:var(--background)] [--well-glow:34%] dark:[--well-glow:16%]";
-
-/** The well the illustration sits in: two soft accent glows over the muted surface, with a fine grain on top. */
-const WELL: CSSProperties = {
-  backgroundImage: [
-    `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-    "radial-gradient(70% 60% at 50% 0%, color-mix(in oklab, var(--illos-accent) var(--well-glow), transparent), transparent 75%)",
-    "radial-gradient(60% 50% at 50% 110%, color-mix(in oklab, var(--illos-accent) calc(var(--well-glow) * 0.5), transparent), transparent 70%)",
-    "linear-gradient(180deg, color-mix(in oklab, var(--muted) 55%, var(--card)), var(--muted))",
-  ].join(", "),
-  boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent)",
-};
+const ROLE_VARS = "[--illos-accent:#e10600] dark:[--illos-accent:#ff4b42]";
 
 // Icons from the Hugeicons free set (MIT), stroke-rounded.
 const ICONS = {
@@ -290,31 +274,6 @@ function Icon({ name, className }: { name: keyof typeof ICONS; className?: strin
       aria-hidden="true"
       className={cx("size-4 shrink-0", className)}
       dangerouslySetInnerHTML={{ __html: ICONS[name] }}
-    />
-  );
-}
-
-/** The illustration, inline. Decorative here: the text under it says what it means. */
-function IllosArt({ svg, className }: { svg: string; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const host = ref.current;
-    if (!host) return;
-    // The animation loops on its own; this only pauses it while less than a quarter of it is on screen.
-    const io = new IntersectionObserver(
-      ([entry]) => host.style.setProperty("--illos-play", entry.isIntersecting ? "running" : "paused"),
-      { threshold: 0.25 },
-    );
-    io.observe(host);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className={cx("pointer-events-none select-none [&>svg]:h-auto [&>svg]:w-full", className)}
-      style={{ "--illos-play": "paused" } as CSSProperties}
-      dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
 }
