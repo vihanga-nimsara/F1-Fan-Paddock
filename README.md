@@ -103,7 +103,7 @@ only thing enforcing the rules above. Two consequences worth knowing:
 
 ```
 app/            Routes, layouts, metadata, API route handlers
-  api/          openf1, news, comments, fbimg, fb-chat endpoints
+  api/          openf1, news, comments, newsletter, notifications, fbimg endpoints
 components/     Shared UI (AppShell, PostCard, StandingsTabs, …)
 lib/            Data access and helpers
   site.ts       Canonical brand name, site URL, description

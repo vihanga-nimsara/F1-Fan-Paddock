@@ -31,9 +31,6 @@
   overflow: hidden;
   background: var(--card);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
-  box-shadow:
-    0 30px 60px -28px color-mix(in oklab, var(--foreground) 40%, transparent),
-    0 12px 24px -18px rgba(0, 0, 0, 0.55);
   transform: translateZ(0);
   pointer-events: auto;
   backface-visibility: hidden;
@@ -41,9 +38,7 @@
 }
 
 .bc-card[data-front] {
-  box-shadow:
-    0 40px 80px -30px color-mix(in oklab, var(--foreground) 45%, transparent),
-    0 18px 32px -20px rgba(0, 0, 0, 0.6);
+  border-color: color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 
 .bc-card-media {

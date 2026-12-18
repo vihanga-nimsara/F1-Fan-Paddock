@@ -28,7 +28,6 @@ import NewsletterForm from "@/components/NewsletterForm";
 import RaceCountdown from "@/components/RaceCountdown";
 import MustWatchVideos from "@/components/MustWatchVideos";
 import FeaturedStoryCarousel from "@/components/FeaturedStoryCarousel";
-import FbChatWidget from "@/components/FbChatWidget";
 import FavouriteDrivers from "@/components/FavouriteDrivers";
 import ActivityRibbonRaw from "@/components/reactbits/ActivityRibbon";
 const ActivityRibbon = ActivityRibbonRaw as unknown as React.ComponentType<Record<string, unknown>>;
@@ -632,7 +631,6 @@ export default async function Home() {
           </div>
         </div>
       </Container>
-      <FbChatWidget />
     </main>
   );
 }

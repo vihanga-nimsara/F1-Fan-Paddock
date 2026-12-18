@@ -7,6 +7,7 @@ import { Bell, Menu, X } from "lucide-react";
 import { MorphingNav, type NavSection } from "@/components/ui/MorphingNav";
 import { F1Logo } from "@/components/f1kit";
 import ThemeToggle from "@/components/ThemeToggle";
+import NotificationsBell from "@/components/NotificationsBell";
 import { cn } from "@/lib/utils";
 
 type LinkDef = { label: string; description: string; href: string; icon: ReactNode };
@@ -191,7 +192,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <MorphingNav sections={sections} label="Primary" />
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <NotificationsBell />
             <Link
               href="/#newsletter"
               className="group/sub inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-foreground pl-1.5 pr-4 text-[13px] font-semibold text-background transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-foreground/90 active:scale-[0.97]"
