@@ -77,8 +77,8 @@ export default function DriverJourney({
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
-        <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="m-0 font-heading-big text-2xl font-semibold tracking-[-0.02em]">
           {t.title}
         </h2>
 
@@ -96,7 +96,7 @@ export default function DriverJourney({
                 onClick={() => setLang(opt.key)}
                 aria-pressed={active === opt.key}
                 className={cn(
-                  "rounded-full px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-refined",
+                  "rounded-full px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200",
                   active === opt.key
                     ? "bg-f1red text-white"
                     : "text-muted-foreground hover:text-foreground",
@@ -124,7 +124,7 @@ export default function DriverJourney({
           ))}
 
           {fact && (
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="rounded-3xl border border-f1red/20 bg-f1red/5 p-5">
               <span className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-f1red">
                 <Lightbulb className="size-3.5" aria-hidden="true" />
                 {t.dyk}
@@ -137,11 +137,11 @@ export default function DriverJourney({
         </div>
 
         <aside className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="m-0 font-heading text-sm font-bold uppercase tracking-[0.12em]">
+          <div className="rounded-3xl border border-border bg-card p-5">
+            <h3 className="m-0 font-heading-big text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {t.statsTitle}
             </h3>
-            <dl className="mt-4 space-y-0">
+            <dl className="mt-3 flex flex-col gap-1">
               {[
                 { Icon: Trophy, label: t.champ, value: stats.championships },
                 { Icon: Flag, label: t.wins, value: stats.wins },
@@ -150,13 +150,13 @@ export default function DriverJourney({
               ].map((s) => (
                 <div
                   key={s.label}
-                  className="flex items-center justify-between gap-3 border-b border-border/60 py-3 last:border-0 last:pb-0"
+                  className="flex items-center justify-between gap-3 rounded-xl px-1 py-2.5 transition-colors duration-200 hover:bg-muted/60"
                 >
                   <dt className="flex items-center gap-2 text-[13px] text-muted-foreground">
                     <s.Icon className="size-4" aria-hidden="true" />
                     {s.label}
                   </dt>
-                  <dd className="m-0 font-heading text-base font-bold tracking-tight">
+                  <dd className="m-0 font-heading-big text-base font-semibold tabular-nums tracking-tight">
                     {s.value}
                   </dd>
                 </div>
@@ -164,11 +164,11 @@ export default function DriverJourney({
             </dl>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="m-0 font-heading text-sm font-bold uppercase tracking-[0.12em]">
+          <div className="rounded-3xl border border-border bg-card p-5">
+            <h3 className="m-0 font-heading-big text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {t.quickTitle}
             </h3>
-            <dl className="mt-4 space-y-0">
+            <dl className="mt-3 flex flex-col gap-1">
               {[
                 { label: t.fullName, value: facts.fullName },
                 { label: t.number, value: facts.number },
@@ -186,7 +186,7 @@ export default function DriverJourney({
               ].map((s) => (
                 <div
                   key={s.label}
-                  className="flex flex-col gap-0.5 border-b border-border/60 py-2.5 last:border-0 last:pb-0"
+                  className="flex flex-col gap-0.5 rounded-xl px-1 py-2 transition-colors duration-200 hover:bg-muted/60"
                 >
                   <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {s.label}
@@ -197,7 +197,7 @@ export default function DriverJourney({
                       <img
                         src={s.flag}
                         alt={String(s.value)}
-                        className="h-3.5 w-5 rounded-[2px] object-cover"
+                        className="h-3.5 w-5 rounded-full object-cover"
                       />
                     )}
                     {s.value}

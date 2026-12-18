@@ -1,4 +1,6 @@
-import { Container, SectionHeading, Pill } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
 import {
   getSeasonRaceReviews,
   TEAM_COLORS,
@@ -41,123 +43,114 @@ export default async function ReviewsPage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8">
-        <section className="flex flex-col gap-5">
-          <SectionHeading title="Race Spotlight" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="2026 Season"
+          title="Race"
+          accent="Spotlight"
+          description="Winner, margin, pole and fastest lap for every completed Grand Prix this season."
+        />
 
-          {reviews.length === 0 ? (
-            <div className="flex w-full flex-col items-center gap-2 rounded-xl bg-pebble-5 p-10 text-center">
-              <Flag className="h-10 w-10 text-pebble-80" aria-hidden="true" />
-              <p className="m-0 font-body text-sm text-pebble-80">
-                No completed races yet this season. Check back after race day.
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {reviews.map((race) => {
-                const w = race.winner!;
-                const teamColor = TEAM_COLORS[w.constructorId] ?? "#e10600";
-                return (
-                  <article
-                    key={race.round}
-                    className="flex flex-col gap-3 rounded-xl bg-pebble-5 p-5 transition-refined hover:bg-pebble-8"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-semibold text-white"
-                          style={{ backgroundColor: teamColor }}
-                        >
-                          R{race.round}
+        {reviews.length === 0 ? (
+          <div className="flex w-full flex-col items-center gap-3 rounded-3xl border border-dashed border-border p-16 text-center">
+            <Flag className="size-10 text-muted-foreground" aria-hidden="true" />
+            <p className="m-0 text-sm text-muted-foreground">
+              No completed races yet this season. Check back after race day.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {reviews.map((race) => {
+              const w = race.winner!;
+              const teamColor = TEAM_COLORS[w.constructorId] ?? "#e10600";
+              const flag = flagImage(race.country);
+              return (
+                <article
+                  key={race.round}
+                  className="group flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-foreground/5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="flex size-12 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold text-white"
+                        style={{ backgroundColor: teamColor }}
+                      >
+                        R{race.round}
+                      </span>
+                      <div className="flex flex-col gap-1">
+                        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                          {flag && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={flag}
+                              alt={race.country}
+                              className="h-3.5 w-5 rounded-full object-cover"
+                            />
+                          )}
+                          {race.date}
                         </span>
-                        <div className="flex flex-col gap-1">
-                          <span className="flex items-center gap-1.5 font-display text-[11px] font-semibold tracking-[0.12em] text-pebble-80">
-                            {(() => {
-                              const f = flagImage(race.country);
-                              return f ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={f}
-                                  alt={race.country}
-                                  className="h-3.5 w-5 rounded-[2px] object-cover"
-                                />
-                              ) : null;
-                            })()}
-                            {race.date}
-                          </span>
-                          <h3 className="m-0 font-display text-[17px] font-semibold leading-[1.05] tracking-[0.01em] text-pebble">
-                            {race.raceName}
-                          </h3>
-                          <span className="text-xs text-pebble-80">
-                            {race.circuitName}
-                          </span>
-                        </div>
+                        <h3 className="m-0 font-heading-big text-lg font-semibold leading-tight tracking-[-0.01em] text-foreground">
+                          {race.raceName}
+                        </h3>
+                        <span className="text-xs text-muted-foreground">{race.circuitName}</span>
                       </div>
                     </div>
+                  </div>
 
-                    <p className="m-0 text-sm leading-[1.4] text-pebble-80">
-                      {verdictLine(race)}
-                    </p>
+                  <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                    {verdictLine(race)}
+                  </p>
 
-                    <div className="grid grid-cols-2 gap-2 border-t border-pebble-10 pt-3 text-xs sm:grid-cols-4">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-display text-[10px] font-semibold tracking-[0.12em] text-pebble-80">
-                          WINNER
-                        </span>
-                        <span className="font-display font-semibold text-pebble">
-                          {w.code}
-                        </span>
-                        <span className="text-pebble-80">
-                          {w.givenName} {w.familyName}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-display text-[10px] font-semibold tracking-[0.12em] text-pebble-80">
-                          MARGIN
-                        </span>
-                        <span className="font-display font-semibold text-pebble">
-                          {marginText(race)}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-display text-[10px] font-semibold tracking-[0.12em] text-pebble-80">
-                          POLE
-                        </span>
-                        <span className="font-display font-semibold text-pebble">
-                          {race.pole?.code ?? "—"}
-                        </span>
-                        <span className="text-pebble-80">
-                          {race.pole?.time ?? ""}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-display text-[10px] font-semibold tracking-[0.12em] text-pebble-80">
-                          FASTEST LAP
-                        </span>
-                        <span className="font-display font-semibold text-pebble">
-                          {race.fastestLap?.code ?? "—"}
-                        </span>
-                        <span className="text-pebble-80">
-                          {race.fastestLap?.fastestLapTime ?? ""}
-                        </span>
-                      </div>
+                  <div className="grid grid-cols-2 gap-3 rounded-2xl bg-muted/60 p-4 text-xs sm:grid-cols-4">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Winner
+                      </span>
+                      <span className="font-semibold text-foreground">{w.code}</span>
+                      <span className="text-muted-foreground">
+                        {w.givenName} {w.familyName}
+                      </span>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone="muted">
-                        {race.finishers}/{race.starters} finishers
-                      </Pill>
-                      <Pill tone="accent">
-                        P{w.grid - w.position >= 0 ? `+${w.grid - w.position}` : w.grid - w.position}{" "}
-                        positions gained
-                      </Pill>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Margin
+                      </span>
+                      <span className="font-semibold text-foreground">{marginText(race)}</span>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Pole
+                      </span>
+                      <span className="font-semibold text-foreground">{race.pole?.code ?? "—"}</span>
+                      <span className="text-muted-foreground">{race.pole?.time ?? ""}</span>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Fastest lap
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {race.fastestLap?.code ?? "—"}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {race.fastestLap?.fastestLapTime ?? ""}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" size="sm" radius="full">
+                      {race.finishers}/{race.starters} finishers
+                    </Badge>
+                    <Badge variant="destructive-light" size="sm" radius="full">
+                      {w.grid - w.position >= 0 ? `+${w.grid - w.position}` : w.grid - w.position}{" "}
+                      positions gained
+                    </Badge>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </Container>
     </main>
   );

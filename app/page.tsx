@@ -27,7 +27,7 @@ import PostCard from "@/components/PostCard";
 import NewsletterForm from "@/components/NewsletterForm";
 import RaceCountdown from "@/components/RaceCountdown";
 import MustWatchVideos from "@/components/MustWatchVideos";
-import FeaturedStorySlider from "@/components/FeaturedStorySlider";
+import FeaturedStoryCarousel from "@/components/FeaturedStoryCarousel";
 import FbChatWidget from "@/components/FbChatWidget";
 import FavouriteDrivers from "@/components/FavouriteDrivers";
 import ActivityRibbonRaw from "@/components/reactbits/ActivityRibbon";
@@ -35,6 +35,7 @@ const ActivityRibbon = ActivityRibbonRaw as unknown as React.ComponentType<Recor
 import AdSlot from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adsense";
 import { getBlogPosts, timeAgo } from "@/lib/blog";
+import { getTags } from "@/lib/tags";
 import { getOwnPosts } from "@/lib/own-posts";
 import { getAuthoredBlogs } from "@/lib/authored-blogs";
 import { getPlaylistVideos, getChannelVideos } from "@/lib/youtube";
@@ -46,13 +47,25 @@ const YT_CHANNEL = "UCtbLA0YM6EpwUQhFUyPQU9Q";
 
 export const dynamic = "force-dynamic";
 
-function SectionHeader({ title }: { title: string }) {
+function SectionHeader({
+  title,
+  eyebrow,
+  description,
+  action,
+}: {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  action?: React.ReactNode;
+}) {
   return (
-    <div className="mb-7 flex items-end justify-between gap-4">
-      <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight md:text-3xl">
-        {title}
-      </h2>
-    </div>
+    <SectionHeading
+      title={title}
+      eyebrow={eyebrow}
+      description={description}
+      action={action}
+      className="mb-7"
+    />
   );
 }
 
@@ -152,44 +165,65 @@ export default async function Home() {
       />
 
       {/* ------------------------------ Featured stories ------------------------------ */}
-      <FeaturedStorySlider posts={ownPosts} />
+      <FeaturedStoryCarousel posts={ownPosts} />
 
       {/* ------------------------------ Main grid ------------------------------ */}
-      <Container className="grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+      <Container className="grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
         {/* Main column */}
-        <div className="flex min-w-0 flex-col gap-20">
+        <div className="flex min-w-0 flex-col gap-24">
           {/* In-feed unit */}
           <AdSlot slot={AD_SLOTS.homepage} />
 
           {/* Latest posts */}
           <section>
-            <SectionHeader title="Latest from the Paddock" />
-            <div className="grid gap-8 py-5 sm:grid-cols-2 xl:grid-cols-3">
-              {latestPosts.slice(0, 6).map((p) => (
-                <PostCard
-                  key={p.id ?? p.href}
-                  href={p.href}
-                  image={p.image}
-                  tag={p.tag}
-                  title={p.title}
-                  excerpt={p.excerpt}
-                  meta={
-                    <>
-                      <span className="font-medium text-foreground/80">
-                        {p.author}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{timeAgo(p.pubDate)}</span>
-                    </>
-                  }
-                />
-              ))}
+            <SectionHeader
+              title="Latest from the Paddock"
+              eyebrow="Fresh off the grid"
+              description="Race analysis, paddock tales and the 2026 season — in Sinhala and English."
+              action={
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/stories">
+                    All stories
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+              }
+            />
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {latestPosts.slice(0, 6).map((p) => {
+                const t = getTags(p.title, p.excerpt);
+                return (
+                  <PostCard
+                    key={p.id ?? p.href}
+                    href={p.href}
+                    image={p.image}
+                    category={t.category}
+                    tags={t.tags}
+                    title={p.title}
+                    excerpt={p.excerpt}
+                    meta={
+                      <>
+                        <span className="font-medium text-foreground/80">
+                          {p.author}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{timeAgo(p.pubDate)}</span>
+                      </>
+                    }
+                  />
+                );
+              })}
             </div>
           </section>
 
           {/* Must watch */}
+          {(videos.length > 0 || channelVideos.length > 0) && (
           <section>
-            <SectionHeader title="Must Watch" />
+            <SectionHeader
+              title="Must Watch"
+              eyebrow="From the channel"
+              description="Race breakdowns and paddock vlogs on the F1 Paddock SL YouTube channel."
+            />
             <MustWatchVideos
               groups={[
                 {
@@ -208,6 +242,7 @@ export default async function Home() {
               ]}
             />
           </section>
+          )}
         </div>
 
         {/* Sidebar */}
@@ -215,7 +250,7 @@ export default async function Home() {
           <AdSlot slot={AD_SLOTS.sidebar} format="vertical" />
 
           {next && (
-            <Frame className="[--frame-radius:var(--radius-xl)]">
+            <Frame className="[--frame-radius:var(--radius-2xl)]">
             <FramePanel className="overflow-hidden p-0">
               <div className="relative flex h-32 items-center justify-center bg-muted p-4">
                 {next.circuitImage ? (
@@ -239,7 +274,7 @@ export default async function Home() {
                     <img
                       src={flag}
                       alt={next.country}
-                      className="absolute right-2 bottom-2 h-5 w-8 rounded-sm object-cover shadow"
+                      className="absolute right-2 bottom-2 h-5 w-8 rounded-2xl object-cover shadow"
                     />
                   ) : null;
                 })()}
@@ -248,7 +283,7 @@ export default async function Home() {
                 <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-f1red">
                   Next race · Round {next.round}
                 </span>
-                <h3 className="m-0 font-heading text-lg font-bold tracking-tight">{next.raceName}</h3>
+                <h3 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em]">{next.raceName}</h3>
                 <p className="m-0 text-[13px] text-muted-foreground">
                   {next.circuitName} · {next.country}
                 </p>
@@ -266,9 +301,10 @@ export default async function Home() {
           </Frame>
           )}
 
-          <Frame className="[--frame-radius:var(--radius-xl)]">
+          <div id="newsletter" className="scroll-mt-24">
+          <Frame className="[--frame-radius:var(--radius-2xl)]">
             <FramePanel className="bg-f1red/5">
-            <h3 className="m-0 font-heading text-lg font-bold tracking-tight">
+            <h3 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em]">
               The Paddock newsletter
             </h3>
             <p className="mb-3 mt-1 text-[13px] leading-relaxed text-muted-foreground">
@@ -278,10 +314,11 @@ export default async function Home() {
             <NewsletterForm compact />
           </FramePanel>
           </Frame>
+          </div>
 
           {fbStats &&
             (fbStats.followers_count != null || fbStats.fan_count != null) && (
-              <Frame className="[--frame-radius:var(--radius-xl)]">
+              <Frame className="[--frame-radius:var(--radius-2xl)]">
               <FramePanel className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -291,7 +328,7 @@ export default async function Home() {
                     </span>
                     Facebook followers
                   </span>
-                  <span className="font-space-grotesk text-3xl font-bold tracking-tight text-foreground">
+                  <span className="font-heading-big text-3xl font-semibold tracking-[-0.02em] text-foreground">
                     {new Intl.NumberFormat("en-US").format(
                       fbStats.followers_count ?? fbStats.fan_count ?? 0,
                     )}
@@ -317,9 +354,9 @@ export default async function Home() {
             </Frame>
             )}
 
-          <Frame className="[--frame-radius:var(--radius-xl)]">
+          <Frame className="[--frame-radius:var(--radius-2xl)]">
             <FramePanel>
-            <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
+            <h3 className="mb-3 font-heading-big text-base font-semibold tracking-[-0.01em]">
               Championship <span className="text-muted-foreground">· Top 5</span>
             </h3>
             <StandingsTable rows={driverRows.slice(0, 5)} />
@@ -331,68 +368,80 @@ export default async function Home() {
             </Button>
           </FramePanel>
           </Frame>
-
-          <Frame className="[--frame-radius:var(--radius-xl)]">
-            <FramePanel>
-            <h3 className="m-0 font-heading text-base font-bold tracking-tight">
-              Title race <span className="text-muted-foreground">· top 5</span>
-            </h3>
-            <p className="mb-3 mt-1 text-[13px] leading-relaxed text-muted-foreground">
-              Scrub the ribbon to compare points across the top five.
-            </p>
-            <ActivityRibbon
-              data={driverRows.slice(0, 5).map((d) => ({
-                label: d.name.split(" ").slice(-1)[0],
-                value: Number(d.points) || 0,
-              }))}
-              label="Top 5 points"
-              unit="pts"
-              color="#e10600"
-              width={280}
-              height={104}
-              showGrid={false}
-              showRange={false}
-            />
-          </FramePanel>
-          </Frame>
-
-          <FavouriteDrivers
-            drivers={driverRows.slice(0, 5).map((d) => ({
-              id: d.name,
-              name: d.name,
-              role: d.sub,
-            }))}
-          />
-
-          <Frame className="[--frame-radius:var(--radius-xl)]">
-            <FramePanel>
-            <h3 className="mb-3 font-heading text-base font-bold tracking-tight">
-              Browse the paddock
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: "Stories", href: "/stories" },
-                { label: "News", href: "/news" },
-                { label: "Videos", href: "/video" },
-                { label: "Standings", href: "/standings" },
-                { label: "Drivers", href: "/drivers" },
-                { label: "Race reviews", href: "/reviews" },
-                { label: "Live timing", href: "/dashboard" },
-              ].map((t) => (
-                <Link
-                  key={t.href}
-                  href={t.href}
-                  className="rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-medium text-foreground/80 transition-refined hover:border-f1red/50 hover:text-f1red"
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </div>
-          </FramePanel>
-          </Frame>
         </aside>
 
               </Container>
+
+      {/* ------------------------------ Explore row ------------------------------ */}
+      <Container className="pb-16 pt-4 md:pb-24">
+        <SectionHeader
+          title="Explore the paddock"
+          eyebrow="More from F1 Paddock SL"
+          description="Compare the title race, pick who you back this season and jump to any part of the site."
+        />
+        <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Frame className="[--frame-radius:var(--radius-2xl)] h-full">
+            <FramePanel className="h-full">
+          <h3 className="m-0 font-heading-big text-base font-semibold tracking-[-0.01em]">
+          Title race <span className="text-muted-foreground">· top 5</span>
+          </h3>
+          <p className="mb-3 mt-1 text-[13px] leading-relaxed text-muted-foreground">
+          Scrub the ribbon to compare points across the top five.
+          </p>
+          <ActivityRibbon
+          data={driverRows.slice(0, 5).map((d) => ({
+          label: d.name.split(" ").slice(-1)[0],
+          value: Number(d.points) || 0,
+          }))}
+          label="Top 5 points"
+          unit="pts"
+          color="#e10600"
+          width={280}
+          height={104}
+          showGrid={false}
+          showRange={false}
+          />
+          </FramePanel>
+          </Frame>
+          
+          <FavouriteDrivers
+            drivers={driverRows.slice(0, 5).map((d) => ({
+              id: d.href ?? d.name,
+              name: d.name,
+              role: d.sub,
+              image: d.avatar,
+              color: d.color,
+            }))}
+          />
+          
+          <Frame className="[--frame-radius:var(--radius-2xl)] h-full">
+          <FramePanel className="h-full">
+          <h3 className="mb-3 font-heading-big text-base font-semibold tracking-[-0.01em]">
+          Browse the paddock
+          </h3>
+          <div className="flex flex-wrap gap-2">
+          {[
+          { label: "Stories", href: "/stories" },
+          { label: "News", href: "/news" },
+          { label: "Videos", href: "/video" },
+          { label: "Standings", href: "/standings" },
+          { label: "Drivers", href: "/drivers" },
+          { label: "Race reviews", href: "/reviews" },
+          { label: "Live timing", href: "/dashboard" },
+          ].map((t) => (
+          <Link
+          key={t.href}
+          href={t.href}
+          className="rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-medium text-foreground/80 transition-colors duration-200 hover:border-f1red/50 hover:text-f1red"
+          >
+          {t.label}
+          </Link>
+          ))}
+          </div>
+          </FramePanel>
+          </Frame>
+        </div>
+      </Container>
 
       {/* ------------------------------ Next race countdown ------------------------------ */}
       {next && (
@@ -419,26 +468,34 @@ export default async function Home() {
       )}
 
       {/* ------------------------------ Championship tables ------------------------------ */}
-      <section className="bg-[#0A0A0A] py-16">
-        <Container className="grid items-start gap-10 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
-            <SectionHeading title="Drivers' Championship" />
-            <div className="pt-3">
-              <StandingsTable rows={driverRows} />
-            </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-7 shadow-sm">
-            <SectionHeading title="Constructors' Championship" />
-            <div className="pt-3">
-              <StandingsTable rows={conRows} />
-            </div>
-          </div>
+      <section className="bg-muted/40 py-16 md:py-20">
+        <Container className="grid items-start gap-8 md:grid-cols-2">
+          <Frame className="[--frame-radius:var(--radius-2xl)]">
+            <FramePanel>
+              <SectionHeading title="Drivers' Championship" eyebrow="Top 10" />
+              <div className="pt-3">
+                <StandingsTable rows={driverRows} />
+              </div>
+            </FramePanel>
+          </Frame>
+          <Frame className="[--frame-radius:var(--radius-2xl)]">
+            <FramePanel>
+              <SectionHeading title="Constructors' Championship" eyebrow="Teams" />
+              <div className="pt-3">
+                <StandingsTable rows={conRows} />
+              </div>
+            </FramePanel>
+          </Frame>
         </Container>
       </section>
 
       {/* ------------------------------ Upcoming races ------------------------------ */}
-      <Container className="flex flex-col gap-7 pt-14 pb-14">
-        <SectionHeader title="Upcoming Races" />
+      <Container className="flex flex-col gap-7 pb-16 pt-16 md:pb-24 md:pt-24">
+        <SectionHeader
+          title="Upcoming Races"
+          eyebrow="Next on the calendar"
+          description="The next seven rounds of the 2026 season, in order."
+        />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {nextRaces.map((r: Race) => {
             const date = new Date(r.dateISO).toLocaleDateString("en-GB", {
@@ -475,7 +532,7 @@ export default async function Home() {
                     })()}
                   </span>
                 </div>
-                <h3 className="m-0 font-heading text-[15px] font-bold leading-snug tracking-tight group-hover:text-f1red">
+                <h3 className="m-0 font-heading-big text-[15px] font-semibold leading-snug tracking-[-0.01em] group-hover:text-f1red">
                   {r.raceName}
                 </h3>
                 <p className="m-0 text-[12px] text-muted-foreground">{r.circuitName}</p>
@@ -487,8 +544,12 @@ export default async function Home() {
       </Container>
 
       {/* ------------------------------ Recent results ------------------------------ */}
-      <Container className="flex flex-col gap-7 pb-14">
-        <SectionHeader title="Race Weekend" />
+      <Container className="flex flex-col gap-7 pb-16 md:pb-24">
+        <SectionHeader
+          title="Race Weekend"
+          eyebrow="Just finished"
+          description="The latest race weekends, with the full verdict in Race Spotlight."
+        />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {recentRaces.map((r: Race) => {
             const photo = `/images/f1-${((r.round - 1) % 20) + 1}.jpg`;
@@ -512,11 +573,11 @@ export default async function Home() {
                     <img
                       src={flag}
                       alt={r.country}
-                      className="absolute top-2 right-2 h-5 w-8 rounded-sm object-cover shadow"
+                      className="absolute top-2 right-2 h-5 w-8 rounded-2xl object-cover shadow"
                     />
                   )}
                   {r.circuitImage && (
-                    <span className="absolute bottom-2 left-2 rounded-md bg-white/85 p-1 shadow transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-90">
+                    <span className="absolute bottom-2 left-2 rounded-full bg-white/85 p-1 shadow transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-90">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={r.circuitImage}
@@ -530,7 +591,7 @@ export default async function Home() {
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     Round {r.round}
                   </span>
-                  <h3 className="m-0 font-heading text-[15px] font-bold leading-snug tracking-tight group-hover:text-f1red">
+                  <h3 className="m-0 font-heading-big text-[15px] font-semibold leading-snug tracking-[-0.01em] group-hover:text-f1red">
                     {r.raceName}
                   </h3>
                 </div>
@@ -541,7 +602,7 @@ export default async function Home() {
       </Container>
 
       {/* ------------------------------ CTA ------------------------------ */}
-      <Container className="pb-16">
+      <Container className="pb-20 md:pb-28">
         <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-2xl px-6 py-8 md:px-10 md:py-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -549,11 +610,11 @@ export default async function Home() {
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-top"
           />
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon via-carbon/60 to-carbon/30" />
-          <h2 className="relative z-10 m-0 max-w-[24ch] font-heading-big text-[clamp(24px,3.5vw,40px)] font-bold leading-[1.05] tracking-tight text-foreground">
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/25" />
+          <h2 className="relative z-10 m-0 max-w-[24ch] font-heading-big text-[clamp(24px,3.5vw,40px)] font-bold leading-[1.05] tracking-tight text-white">
             Find your people. Find your next race.
           </h2>
-          <p className="relative z-10 m-0 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground">
+          <p className="relative z-10 m-0 max-w-[60ch] text-[14px] leading-relaxed text-white/80">
             Lap-by-lap verdicts, paddock stories and live 2026 data — all in one
             fan-built paddock.
           </p>
@@ -561,7 +622,11 @@ export default async function Home() {
             <Button asChild className="bg-f1red text-white hover:bg-f1red-dark">
               <Link href="/standings">Explore standings</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button
+              asChild
+              variant="outline"
+              className="border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white"
+            >
               <Link href="/stories">Read the blog</Link>
             </Button>
           </div>

@@ -92,31 +92,31 @@ function GridCard({
   const cardClass = isNext
     ? "bg-f1red border-f1red text-white"
     : past
-      ? "border-pebble-15 bg-carbon-deep"
-      : "border-pebble-15 bg-pebble-5";
+      ? "border-border bg-muted/40"
+      : "border-border bg-muted/60";
 
-  const nameText = isNext ? "text-white" : "text-pebble";
-  const accentText = isNext ? "text-white/70" : "text-pebble-50";
-  const subText = isNext ? "text-white/85" : "text-pebble-80";
+  const nameText = isNext ? "text-white" : "text-foreground";
+  const accentText = isNext ? "text-white/70" : "text-muted-foreground";
+  const subText = isNext ? "text-white/85" : "text-muted-foreground";
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${cardClass}`}
+      className={`flex flex-col overflow-hidden rounded-3xl border transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl hover:shadow-foreground/5 ${cardClass}`}
     >
       <div
         className={`flex items-center gap-3 border-b p-3 ${
-          isNext ? "border-white/20" : "border-pebble-15"
+          isNext ? "border-white/20" : "border-border"
         }`}
       >
         <FlagIcon race={race} />
         <div className="flex min-w-0 flex-col">
           <span
-            className={`truncate font-display text-sm font-semibold tracking-[0.02em] ${nameText}`}
+            className={`truncate font-heading-big text-sm font-semibold tracking-[0.02em] ${nameText}`}
           >
             {race.raceName}
           </span>
           <span
-            className={`font-display text-[10px] font-semibold tracking-[0.12em] ${accentText}`}
+            className={`font-heading-big text-[10px] font-semibold tracking-[0.12em] ${accentText}`}
           >
             ROUND {race.round}
           </span>
@@ -126,14 +126,14 @@ function GridCard({
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-baseline gap-2">
           <span
-            className={`font-headline text-3xl font-semibold leading-none ${
-              isNext ? "text-white" : "text-pebble"
+            className={`font-heading-big text-3xl font-semibold leading-none ${
+              isNext ? "text-white" : "text-foreground"
             }`}
           >
             {p.day}
           </span>
           <span
-            className={`font-display text-[11px] font-semibold uppercase tracking-[0.12em] ${subText}`}
+            className={`font-heading-big text-[11px] font-semibold uppercase tracking-[0.12em] ${subText}`}
           >
             {p.mon} · {p.weekday}
           </span>
@@ -147,17 +147,17 @@ function GridCard({
             <Pill tone="muted">Finished</Pill>
           ) : (
             <div
-              className={`flex items-center gap-2 ${isNext ? "text-white" : "text-pebble-80"}`}
+              className={`flex items-center gap-2 ${isNext ? "text-white" : "text-muted-foreground"}`}
             >
               <span
-                className={`font-display text-[10px] font-semibold tracking-[0.12em] ${
-                  isNext ? "text-white/80" : "text-pebble-50"
+                className={`font-heading-big text-[10px] font-semibold tracking-[0.12em] ${
+                  isNext ? "text-white/80" : "text-muted-foreground"
                 }`}
               >
                 {isNext ? "NEXT RACE" : "COUNTDOWN"}
               </span>
               <span
-                className={`font-display tabular-nums ${
+                className={`font-heading-big tabular-nums ${
                   isNext ? "text-sm" : "text-[11px]"
                 }`}
               >
@@ -178,19 +178,19 @@ export default function CalendarView({ races }: { races: Race[] }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between">
-        <span className="font-display text-[10px] font-semibold tracking-[0.14em] text-pebble-50">
+        <span className="font-heading-big text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">
           {races.length} RACES · 2026 SEASON
         </span>
-        <span className="flex items-center gap-3 font-display text-[10px] font-semibold tracking-[0.12em] text-pebble-50">
+        <span className="flex items-center gap-3 font-heading-big text-[10px] font-semibold tracking-[0.12em] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-f1red" /> Next
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-pebble-5 ring-1 ring-pebble-15" />{" "}
+            <span className="h-2.5 w-2.5 rounded-full bg-muted/60 ring-1 ring-border" />{" "}
             Upcoming
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-carbon-deep ring-1 ring-pebble-15" />{" "}
+            <span className="h-2.5 w-2.5 rounded-full bg-muted/40 ring-1 ring-border" />{" "}
             Finished
           </span>
         </span>

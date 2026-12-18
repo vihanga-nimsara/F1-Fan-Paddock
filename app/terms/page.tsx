@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Container, SectionHeading } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Terms of Service", path: "/terms" });
@@ -34,27 +36,29 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8 md:py-12">
-        <div className="flex flex-col gap-3">
-          <SectionHeading title="Terms of Service" />
-          <p className="m-0 max-w-[820px] font-body text-sm text-pebble-80">
-            Last updated August 2026. The fine print for using F1 Paddock SL.
-          </p>
-        </div>
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="The fine print"
+          title="Terms of"
+          accent="Service"
+          description="Last updated August 2026. The ground rules for using F1 Paddock SL."
+        />
 
-        <div className="flex w-full max-w-[820px] flex-col gap-8 text-left">
+        <div className="flex w-full max-w-[900px] flex-col gap-4">
           {SECTIONS.map((s) => (
-            <section key={s.title} className="flex flex-col gap-2 text-left">
-              <h2 className="m-0 font-display text-lg font-semibold tracking-[0.04em] text-pebble">
-                {s.title}
-              </h2>
-              <p className="m-0 font-body text-base leading-relaxed text-pebble-80">
-                {s.body}
-              </p>
-            </section>
+            <Frame key={s.title} className="[--frame-radius:var(--radius-2xl)]">
+              <FramePanel className="flex flex-col gap-2">
+                <h2 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {s.title}
+                </h2>
+                <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                  {s.body}
+                </p>
+              </FramePanel>
+            </Frame>
           ))}
 
-          <p className="m-0 border-t border-pebble-15 pt-6 font-body text-base leading-relaxed text-pebble-80 text-left">
+          <p className="m-0 pt-2 text-sm leading-relaxed text-muted-foreground">
             See also our{" "}
             <Link
               href="/privacy"

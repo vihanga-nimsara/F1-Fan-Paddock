@@ -1,0 +1,263 @@
+/* Voice note pill — dark surface, 56px, morphing into a recorder bar.
+   Colours come from semantic tokens so it follows the theme. */
+
+.vn-frame {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.vn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: var(--w, 216px);
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--r, 28px);
+  background: var(--foreground);
+  color: var(--background);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+  box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+
+.vn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--f1red);
+}
+
+.vn[data-phase="rec"],
+.vn[data-phase="clip"] {
+  cursor: default;
+}
+
+.vn[data-phase="rec"] {
+  transform: scale(var(--ov, 1.1));
+}
+
+.vn[data-phase="cancel"] {
+  transform: scale(0.94);
+}
+
+.vn-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  animation: vn-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vn-idle {
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.vn-idle svg {
+  flex-shrink: 0;
+}
+
+.vn-rec {
+  padding-left: 16px;
+  gap: 10px;
+  transition: translate 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vn-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--f1red);
+  animation: vn-pulse 1.1s ease-in-out infinite;
+}
+
+.vn-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.vn-wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  min-width: 0;
+}
+
+.vn-bar {
+  display: block;
+  flex: 1;
+  min-width: 1px;
+  height: calc(3px + var(--l, 0) * 23px);
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.42;
+  transition:
+    height 0.12s linear,
+    opacity 0.15s linear;
+}
+
+.vn-scrub {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.vn-scrub .vn-bar {
+  opacity: max(
+    0.24,
+    min(1, calc((var(--prog, 0) * var(--n, 28) - var(--i, 0)) * 9 + 0.24))
+  );
+}
+
+.vn-cancel {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  color: var(--background);
+  opacity: 0;
+  transform: translateY(-50%) scale(0.7);
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vn-cancel[data-on] {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.vn-cancel[data-on] + * {
+  opacity: 0.2;
+}
+
+.vn-clip {
+  padding: 0 12px 0 10px;
+  gap: 8px;
+}
+
+.vn-play {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--inner, 22px);
+  background: color-mix(in oklab, var(--background) 12%, transparent);
+  color: var(--background);
+  transition:
+    background-color 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vn-play:hover {
+  background: color-mix(in oklab, var(--background) 20%, transparent);
+}
+
+.vn-play:active {
+  transform: scale(0.93);
+}
+
+.vn-x {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border-radius: 9999px;
+  color: color-mix(in oklab, var(--background) 62%, transparent);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.vn-x:hover {
+  background: color-mix(in oklab, var(--background) 12%, transparent);
+  color: var(--background);
+}
+
+.vn-hint {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.vn-hint[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.vn-hint[data-armed] {
+  color: var(--f1red);
+}
+
+@keyframes vn-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vn-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn,
+  .vn-in,
+  .vn-dot,
+  .vn-bar,
+  .vn-cancel,
+  .vn-play,
+  .vn-hint {
+    animation: none;
+    transition: none;
+  }
+}

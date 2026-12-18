@@ -3,12 +3,10 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Bell, Menu, X } from "lucide-react";
 import { MorphingNav, type NavSection } from "@/components/ui/MorphingNav";
 import { F1Logo } from "@/components/f1kit";
 import ThemeToggle from "@/components/ThemeToggle";
-import SubscribeDialog from "@/components/SubscribeDialog";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type LinkDef = { label: string; description: string; href: string; icon: ReactNode };
@@ -161,7 +159,6 @@ const SECTIONS: { label: string; columns?: 1 | 2; links: LinkDef[] }[] = [
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [subscribeOpen, setSubscribeOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) =>
@@ -179,54 +176,48 @@ export default function AppShell({ children }: { children: ReactNode }) {
     })),
   }));
 
-  const subscribe = (
-    <Button
-      type="button"
-      onClick={() => setSubscribeOpen(true)}
-      className="h-10 rounded-[10px] bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90 active:scale-[0.96]"
-    >
-      Subscribe
-    </Button>
-  );
-
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] w-full max-w-[1280px] items-center gap-4 px-4 md:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1.5" aria-label="F1 Paddock SL home">
+          <Link href="/" className="flex shrink-0 items-center gap-2 rounded-full px-1 py-1.5" aria-label="F1 Paddock SL home">
             <F1Logo className="h-7 w-auto" />
-            <span className="font-heading text-base font-bold tracking-tight max-[420px]:hidden">
+            <span className="font-heading-big text-base font-semibold tracking-tight max-[420px]:hidden">
               F1 Paddock SL
             </span>
           </Link>
 
           <div className="hidden min-w-0 flex-1 justify-center lg:flex">
-            <MorphingNav sections={sections} label="Primary" action={subscribe} />
+            <MorphingNav sections={sections} label="Primary" />
           </div>
 
-          <div className="ml-auto flex items-center gap-1.5 lg:hidden">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setSubscribeOpen(true)}
-              className="hidden h-9 rounded-[10px] bg-foreground px-3.5 text-sm font-medium text-background hover:bg-foreground/90 sm:inline-flex"
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              href="/#newsletter"
+              className="group/sub inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-foreground pl-1.5 pr-4 text-[13px] font-semibold text-background transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-foreground/90 active:scale-[0.97]"
             >
-              Subscribe
-            </Button>
-            <button
-              type="button"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((v) => !v)}
-              className="grid size-10 place-items-center rounded-[10px] text-foreground transition-colors hover:bg-muted active:scale-95"
-            >
-              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
+              <span className="grid size-7 place-items-center rounded-full bg-background/15 transition-colors duration-200 group-hover/sub:bg-background/25">
+                <Bell className="size-3.5" aria-hidden="true" />
+              </span>
+              <span className="max-[380px]:hidden">Subscribe</span>
+            </Link>
+
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen((v) => !v)}
+                className="grid size-10 place-items-center rounded-full text-foreground transition-colors hover:bg-muted active:scale-95"
+              >
+                {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
           </div>
         </div>
 
         {mobileOpen && (
-          <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-border/60 bg-background/95 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden">
+          <div className="mx-4 mb-3 max-h-[calc(100dvh-84px)] overflow-y-auto rounded-3xl border border-border bg-background/95 px-4 pb-5 pt-2 shadow-xl shadow-black/10 backdrop-blur-xl lg:hidden">
             {sections.map((section) => (
               <div key={section.label} className="mb-4 flex flex-col gap-1">
                 <span className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -238,7 +229,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                      "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors",
                       link.active
                         ? "bg-muted text-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -259,7 +250,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <main className="flex-1 pt-[68px]">{children}</main>
 
       <ThemeToggle className="fixed bottom-6 left-6 z-40" />
-      <SubscribeDialog open={subscribeOpen} onOpenChange={setSubscribeOpen} />
     </div>
   );
 }

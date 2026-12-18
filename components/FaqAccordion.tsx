@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const FAQS = [
   {
@@ -24,53 +24,55 @@ const FAQS = [
 ];
 
 export default function FaqAccordion() {
-  const [expanded, setExpanded] = useState<number[]>([]);
+  const [open, setOpen] = useState<number[]>([]);
 
   const toggle = (i: number) =>
-    setExpanded((prev) =>
-      prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i],
-    );
+    setOpen((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        {FAQS.map((f, i) => (
-          <Accordion
+    <section className="flex max-w-[820px] flex-col gap-3">
+      {FAQS.map((f, i) => {
+        const isOpen = open.includes(i);
+        return (
+          <div
             key={f.q}
-            expanded={expanded.includes(i)}
-            onChange={() => toggle(i)}
-            sx={{
-              borderRadius: "4px !important",
-              border: "1px solid var(--color-pebble-15)",
-              bgcolor: "var(--color-carbon-deep)",
-              "&:before": { display: "none" },
-              boxShadow: "none",
-            }}
+            className={cn(
+              "overflow-hidden rounded-3xl border bg-card transition-colors duration-200",
+              isOpen ? "border-foreground/20" : "border-border hover:border-foreground/15",
+            )}
           >
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon sx={{ color: "#e10600" }} />}
-              sx={{
-                fontFamily: "var(--font-display)",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                color: "var(--color-pebble)",
-              }}
+            <button
+              type="button"
+              onClick={() => toggle(i)}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
             >
-              {f.q}
-            </AccordionSummary>
-            <AccordionDetails
-              sx={{
-                fontSize: "0.875rem",
-                lineHeight: 1.6,
-                color: "var(--color-pebble-80)",
-                fontFamily: "var(--font-body)",
-              }}
+              <span className="font-heading-big text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+                {f.q}
+              </span>
+              <ChevronDown
+                className={cn(
+                  "size-4 shrink-0 text-f1red transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  isOpen && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            </button>
+            <div
+              className={cn(
+                "grid transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+              )}
             >
-              {f.a}
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </div>
+              <div className="overflow-hidden">
+                <p className="m-0 px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
+                  {f.a}
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </section>
   );
 }

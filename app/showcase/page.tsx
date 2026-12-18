@@ -1,4 +1,6 @@
-import { Container, SectionHeading, Pill } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
 import { pageMetadata } from "@/lib/seo";
 import {
   BrickWall,
@@ -59,30 +61,33 @@ const SHOWCASES: {
 export default function ShowcasePage() {
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8">
-        <section className="flex flex-col gap-5">
-          <SectionHeading title="Showcases" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="Highlights"
+          title="The"
+          accent="Showcase"
+          description="The moments, numbers and stories worth a second look from the 2026 season."
+        />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SHOWCASES.map((s) => (
-              <article
-                key={s.title}
-                className="group flex flex-col gap-3 rounded-xl bg-pebble-5 p-5 transition-refined hover:bg-pebble-8"
-              >
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-f1red-15 to-pebble-8">
-                  <s.icon className="h-7 w-7 text-f1red" aria-hidden="true" />
-                </span>
-                <Pill tone="muted">{s.tag}</Pill>
-                <h3 className="m-0 font-display text-[17px] font-semibold leading-[1.05] tracking-[0.01em] text-pebble">
-                  {s.title}
-                </h3>
-                <p className="m-0 text-sm leading-[1.4] text-pebble-80">
-                  {s.desc}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {SHOWCASES.map((s) => (
+            <article
+              key={s.title}
+              className="group flex flex-col gap-3 rounded-3xl border border-border bg-card p-6 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-foreground/5"
+            >
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-f1red/10 text-f1red transition-colors duration-200 group-hover:bg-f1red group-hover:text-white">
+                <s.icon className="size-7" aria-hidden="true" />
+              </span>
+              <Badge variant="secondary" size="sm" radius="full" className="w-fit">
+                {s.tag}
+              </Badge>
+              <h3 className="m-0 font-heading-big text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">
+                {s.title}
+              </h3>
+              <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+            </article>
+          ))}
+        </div>
       </Container>
     </main>
   );

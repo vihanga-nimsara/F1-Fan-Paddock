@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Container, Avatar, MediaFallback } from "@/components/f1kit";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { timeAgo } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +45,7 @@ export default function FeaturedStorySlider({
 
   return (
     <section
-      className="border-b border-border"
+      className=""
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -62,7 +62,7 @@ export default function FeaturedStorySlider({
                   type="button"
                   onClick={() => go(-1)}
                   aria-label="Previous featured story"
-                  className="pressable flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground/80 transition-refined hover:border-foreground/30 hover:text-foreground"
+                  className="pressable flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground/80 transition-colors duration-200 hover:border-foreground/30 hover:text-foreground"
                 >
                   <ArrowLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -70,7 +70,7 @@ export default function FeaturedStorySlider({
                   type="button"
                   onClick={() => go(1)}
                   aria-label="Next featured story"
-                  className="pressable flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground/80 transition-refined hover:border-foreground/30 hover:text-foreground"
+                  className="pressable flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground/80 transition-colors duration-200 hover:border-foreground/30 hover:text-foreground"
                 >
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
@@ -95,7 +95,7 @@ export default function FeaturedStorySlider({
                     : "pointer-events-none translate-y-2 opacity-0",
                 )}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-foreground/10 bg-muted">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border bg-muted">
                   {p.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -106,7 +106,12 @@ export default function FeaturedStorySlider({
                   ) : (
                     <MediaFallback label="The Paddock" />
                   )}
-                  <Badge className="absolute left-4 top-4 gap-1 bg-f1red py-1 text-white hover:bg-f1red-dark">
+                  <Badge
+                    variant="destructive"
+                    size="lg"
+                    radius="full"
+                    className="absolute left-4 top-4 shadow-sm"
+                  >
                     Featured story
                   </Badge>
                 </div>
@@ -115,7 +120,7 @@ export default function FeaturedStorySlider({
                   <div className="flex items-center gap-3 text-[12px] font-medium text-muted-foreground">
                     <span>{timeAgo(p.pubDate)}</span>
                   </div>
-                  <h1 className="m-0 font-heading-big text-[clamp(1.9rem,4.5vw,3.2rem)] font-bold leading-[1.05] tracking-tight">
+                  <h1 className="m-0 font-heading-big text-[clamp(1.9rem,4.5vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
                     {p.title}
                   </h1>
                   <p className="m-0 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">
@@ -131,7 +136,7 @@ export default function FeaturedStorySlider({
                     </div>
                   </div>
                   <span className="mt-1 inline-flex w-fit items-center">
-                    <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-f1red px-4 py-2.5 text-sm font-medium text-white transition-colors group-hover:bg-f1red-dark">
+                    <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-f1red px-5 py-2.5 text-sm font-medium text-white transition-colors group-hover:bg-f1red-dark">
                       Read the story
                       <ArrowRight
                         className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"

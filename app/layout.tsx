@@ -16,7 +16,6 @@ import CookieConsent from "@/components/CookieConsent";
 import Toaster from "@/components/Toaster";
 import ScrollReveal from "@/components/ScrollReveal";
 import { ThemeProvider } from "@/components/theme-provider";
-import MuiProvider from "@/components/mui/MuiProvider";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import {
   ADSENSE_CLIENT,
@@ -192,15 +191,13 @@ export default function RootLayout({
           strokeDasharray="0"
         />
         <ThemeProvider>
-          <MuiProvider>
-            <AppShell>
-              {children}
-              <Footer />
-            </AppShell>
-            <CookieConsent />
-            <Toaster />
-            <ScrollReveal />
-          </MuiProvider>
+          <AppShell>
+            {children}
+            <Footer />
+          </AppShell>
+          <CookieConsent />
+          <Toaster />
+          <ScrollReveal />
         </ThemeProvider>
         <Analytics />
       </body>

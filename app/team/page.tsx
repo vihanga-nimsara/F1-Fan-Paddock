@@ -1,17 +1,14 @@
 import Link from "next/link";
-import { Container, SectionHeading } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
 import TeamAvatar from "@/components/TeamAvatar";
+import { Badge } from "@/components/reui/badge";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Team", path: "/team" });
 
-const ZAGAN_IMG =
-  "https://github.com/vihanga-nimsara.png?size=200";
-
-// Stored locally rather than hotlinked from Facebook's CDN — those URLs are
-// time-limited and would expire, dropping the avatar back to initials.
+const ZAGAN_IMG = "https://github.com/vihanga-nimsara.png?size=200";
 const HANSAKA_IMG = "/images/hansaka-nethmina.jpg";
-
 const HIRUNA_IMG = "/images/hiruna-paththuwage.jpg";
 
 type TeamMember = {
@@ -53,22 +50,13 @@ const TEAM: TeamMember[] = [
 function LinkIcon({ kind }: { kind: TeamMember["icon"] }) {
   if (kind === "facebook") {
     return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden="true"
-      >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 1.9h-2.3V22A10 10 0 0 0 22 12Z" />
       </svg>
     );
   }
-
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
       width="16"
       height="16"
       viewBox="0 0 24 24"
@@ -89,40 +77,38 @@ function LinkIcon({ kind }: { kind: TeamMember["icon"] }) {
 export default function TeamPage() {
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8 md:py-12">
-        <div className="flex flex-col gap-3">
-          <SectionHeading title="Who keeps it running" />
-          <p className="m-0 max-w-[820px] font-body text-sm text-pebble-80">
-            F1 Paddock SL is an independent, fan-run project. It&apos;s designed,
-            built, and maintained by people who care a lot about clean stats and
-            good race writing.
-          </p>
-        </div>
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="The people"
+          title="Who keeps it"
+          accent="running"
+          description="F1 Paddock SL is an independent, fan-run project — built by people who care a lot about clean stats and good race writing."
+        />
 
-        <div className="grid w-full max-w-[820px] gap-5 sm:grid-cols-2">
+        <div className="grid w-full max-w-[980px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEAM.map((m) => (
             <article
               key={m.name}
-              className="group hover-lift flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm hover:border-f1red/30 hover:shadow-lg hover:shadow-foreground/5"
+              className="group flex flex-col gap-4 rounded-3xl border border-border bg-card p-6 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-f1red/30 hover:shadow-xl hover:shadow-foreground/5"
             >
-              <span className="inline-flex w-fit rounded-full border-2 border-f1red/50 p-0.5">
+              <span className="inline-flex w-fit rounded-full border-2 border-f1red/50 p-1 transition-colors duration-200 group-hover:border-f1red">
                 <TeamAvatar src={m.image} name={m.name} className="ring-2 ring-card" />
               </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="m-0 font-display text-lg font-semibold tracking-[0.03em] text-pebble">
+              <div className="flex flex-col gap-1.5">
+                <h3 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em] text-foreground">
                   {m.name}
                 </h3>
-                <span className="font-display text-[11px] font-semibold tracking-[0.12em] text-f1red uppercase">
+                <Badge variant="destructive-light" size="sm" radius="full" className="w-fit">
                   {m.role}
-                </span>
+                </Badge>
               </div>
-              <div className="mt-auto flex items-center justify-between border-t border-pebble-10 pt-4">
+              <div className="mt-auto flex items-center justify-between pt-2">
                 <Link
                   href={m.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={m.linkLabel}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-muted/60 text-pebble transition-refined hover:border-f1red/40 hover:text-f1red"
+                  className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-muted/60 text-foreground transition-colors duration-200 hover:border-f1red/40 hover:bg-f1red hover:text-white"
                 >
                   <LinkIcon kind={m.icon} />
                 </Link>
@@ -131,7 +117,7 @@ export default function TeamPage() {
           ))}
         </div>
 
-        <p className="max-w-[820px] border-t border-pebble-15 pt-6 font-body text-base leading-relaxed text-pebble-80">
+        <p className="m-0 max-w-[820px] text-sm leading-relaxed text-muted-foreground">
           Want to get involved? Reach out on{" "}
           <Link
             href="https://zagan.space"

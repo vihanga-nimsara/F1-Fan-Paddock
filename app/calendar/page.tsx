@@ -1,5 +1,6 @@
 import { getSeasonRaces } from "@/lib/f1";
-import { Container, SectionHeading } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
 import CalendarView from "@/components/CalendarView";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,8 +13,13 @@ export default async function CalendarPage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-8 py-8">
-        <SectionHeading title="Race Calendar" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="2026 Season"
+          title="Race"
+          accent="Calendar"
+          description="Every round of the season with live countdowns to lights out."
+        />
         <CalendarView races={races} />
       </Container>
     </main>

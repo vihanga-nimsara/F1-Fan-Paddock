@@ -36,7 +36,7 @@ export default function StandingsTicker({
       )}
     >
       <span
-        className="absolute top-1/2 left-3 z-20 hidden h-fit -translate-y-1/2 items-center gap-2.5 rounded-[5px] border border-border bg-card/90 px-3 py-1.5 shadow-sm backdrop-blur-sm sm:flex"
+        className="absolute top-1/2 left-3 z-20 hidden h-fit -translate-y-1/2 items-center gap-2.5 rounded-full border border-border bg-card/90 px-3 py-1.5 shadow-sm backdrop-blur-sm sm:flex"
         aria-hidden="true"
       >
         <span className="relative flex h-1.5 w-1.5">
@@ -72,7 +72,7 @@ export default function StandingsTicker({
 function TickerRow({ item }: { item: TickerItem }) {
   const color = item.color ?? "var(--f1red)";
   return (
-    <span className="flex items-center gap-2.5 rounded-[5px] border border-border bg-card py-1.5 pr-3.5 pl-2.5 shadow-sm transition-refined group-hover:border-f1red/50">
+    <span className="flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-3.5 pl-2.5 shadow-sm transition-colors duration-200 group-hover:border-f1red/50">
       <span className="relative shrink-0">
         <span
           className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 bg-muted"
@@ -106,7 +106,7 @@ function TickerRow({ item }: { item: TickerItem }) {
           <span className="font-heading text-sm font-bold tracking-tight">
             {item.code}
           </span>
-          <span className="hidden rounded-sm bg-muted px-1 py-px font-mono text-[9px] font-semibold tabular-nums text-muted-foreground sm:inline">
+          <span className="hidden rounded-2xl bg-muted px-1 py-px font-mono text-[9px] font-semibold tabular-nums text-muted-foreground sm:inline">
             P{item.position}
           </span>
         </span>

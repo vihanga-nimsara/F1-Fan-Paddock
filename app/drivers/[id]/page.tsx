@@ -16,9 +16,9 @@ import {
 } from "@/lib/f1";
 import { getDriverProfile, type DriverLink } from "@/lib/drivers";
 import { DRIVER_STORIES } from "@/lib/driver-stories";
-import { Container, MediaFallback, Avatar } from "@/components/f1kit";
+import { Container, MediaFallback } from "@/components/f1kit";
 import DriverJourney from "@/components/driver-journey";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import { SpinningText } from "@/components/ui/spinning-text";
 
@@ -160,14 +160,14 @@ export default async function DriverPage({
       <Container className="flex flex-col gap-8 py-8">
         <Link
           href="/drivers"
-          className="flex w-fit items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-f1red"
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors duration-200 hover:border-foreground/20 hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           All drivers
         </Link>
 
         {/* Hero */}
-        <section className="grid overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className="grid overflow-hidden rounded-3xl border border-border bg-card lg:grid-cols-[350px_minmax(0,1fr)]">
           <div
             className="relative flex aspect-[4/5] w-full items-end justify-center bg-muted"
             style={{ background: `linear-gradient(160deg, ${color}26 0%, transparent 55%)` }}
@@ -190,7 +190,7 @@ export default async function DriverPage({
                 duration={14}
                 radius={7}
                 reverse
-                className="absolute inset-0 font-heading text-[12px] font-bold uppercase text-white"
+                className="absolute inset-0 font-heading-big text-[12px] font-semibold uppercase text-white"
                 style={{
                   textShadow: "0 1px 6px rgba(0,0,0,0.7)",
                   filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.45))",
@@ -199,15 +199,17 @@ export default async function DriverPage({
                 {`${driver.code ?? driver.familyName.toUpperCase()} • F1 PADDOCK SL • `}
               </SpinningText>
               <div
-                className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-background font-heading text-xl font-bold text-background"
+                className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-background font-heading-big text-xl font-semibold text-background"
                 style={{ background: color, boxShadow: `0 4px 18px ${color}66` }}
               >
                 {driver.number}
               </div>
             </div>
             <Badge
-              className="absolute right-3 top-3 gap-1"
-              style={{ background: color }}
+              variant="invert"
+              size="lg"
+              radius="full"
+              className="absolute right-3 top-3"
             >
               P{driver.position}
             </Badge>
@@ -226,7 +228,7 @@ export default async function DriverPage({
             </div>
 
             <div className="flex flex-col gap-1">
-              <h1 className="m-0 font-heading-big text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.03] tracking-tight">
+              <h1 className="m-0 font-heading-big text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-[1.03] tracking-[-0.025em]">
                 {name}
               </h1>
               <p className="m-0 text-sm text-muted-foreground">
@@ -253,12 +255,12 @@ export default async function DriverPage({
               ].map((s) => (
                 <div
                   key={s.k}
-                  className="rounded-xl border border-border bg-muted/40 p-3"
+                  className="rounded-2xl border border-border bg-muted/40 p-3.5"
                 >
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     {s.k}
                   </span>
-                  <span className="font-heading text-xl font-bold tracking-tight">
+                  <span className="font-heading-big text-xl font-semibold tracking-tight">
                     {s.v}
                   </span>
                 </div>
@@ -266,12 +268,12 @@ export default async function DriverPage({
             </div>
 
             {teamStanding && (
-              <div className="flex items-center gap-3 rounded-xl border border-border p-3">
+              <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/40 p-3">
                 {teamLogo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={teamLogo} alt="" className="h-8 w-24 object-contain" />
                 ) : (
-                  <span className="h-2 w-6 rounded-xl" style={{ background: color }} />
+                  <span className="h-2 w-6 rounded-full" style={{ background: color }} />
                 )}
                 <div className="flex flex-col leading-tight">
                   <span className="text-sm font-semibold">
@@ -297,7 +299,7 @@ export default async function DriverPage({
                       asChild
                       key={`${l.kind}-${l.href}`}
                       size="sm"
-                      className="gap-1.5 border-0 text-white shadow-sm transition-all hover:brightness-110 hover:text-white"
+                      className="gap-1.5 border-0 text-white shadow-sm transition-[filter,transform] hover:brightness-110 hover:text-white"
                       style={{ backgroundColor: color }}
                     >
                       <Link
@@ -330,14 +332,14 @@ export default async function DriverPage({
 
         {/* Recent results */}
         <section className="flex flex-col gap-4">
-          <div className="flex items-end border-b border-border pb-3">
-            <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight">
+          <div className="flex items-end">
+            <h2 className="m-0 font-heading-big text-2xl font-semibold tracking-[-0.02em]">
               Recent results
             </h2>
           </div>
 
           {raced.length > 0 ? (
-            <div className="overflow-hidden rounded-2xl border border-border">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-muted/50 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -353,7 +355,7 @@ export default async function DriverPage({
                   {raced.map((r) => (
                     <tr
                       key={r.round}
-                      className="border-t border-border transition-colors hover:bg-muted/40"
+                      className="border-t border-border/60 transition-colors hover:bg-muted/40"
                     >
                       <td className="px-4 py-3 font-medium">{r.round}</td>
                       <td className="px-4 py-3">
@@ -365,7 +367,7 @@ export default async function DriverPage({
                               <img
                                 src={flag}
                                 alt={r.country}
-                                className="h-4 w-6 shrink-0 rounded-[2px] object-cover"
+                                className="h-4 w-6 shrink-0 rounded-full object-cover"
                               />
                             ) : (
                               <Flag
@@ -408,10 +410,10 @@ export default async function DriverPage({
         </section>
 
         {/* Teammate / next up */}
-        <section className="rounded-2xl border border-border bg-card p-6">
+        <section className="rounded-3xl border border-border bg-muted/40 p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="m-0 font-heading text-lg font-bold tracking-tight">
+              <h2 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em]">
                 Keep up with {driver.familyName}
               </h2>
               <p className="m-0 mt-1 max-w-[52ch] text-[13px] leading-relaxed text-muted-foreground">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Switch, LinearProgress, Tooltip } from "@mui/material";
 import {
   getDrivers,
   getLatestSession,
@@ -12,6 +11,8 @@ import {
   type LiveSession,
   type Race,
 } from "@/lib/f1";
+import { Badge } from "@/components/reui/badge";
+import { cn } from "@/lib/utils";
 
 type LiveRow = {
   position: number;
@@ -88,67 +89,70 @@ export default function LiveDashboard() {
   }, [autoRefresh, load]);
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl bg-pebble-5 p-4">
+    <div className="flex w-full flex-col gap-4 rounded-3xl border border-border bg-card p-5 md:p-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="m-0 font-display text-base font-medium tracking-[0.06em] text-pebble leading-none">
+        <div className="flex items-center gap-2.5">
+          <h2 className="m-0 font-heading-big text-lg font-semibold leading-none tracking-[-0.01em] text-foreground">
             Live Timing
           </h2>
           {status === "live" ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-f1red px-2 py-0.5 text-[9px] font-semibold tracking-[0.1em] text-white">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+            <Badge variant="destructive" size="sm" radius="full">
+              <span className="size-1.5 animate-pulse rounded-full bg-white" />
               LIVE
-            </span>
+            </Badge>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-pebble-10 px-2 py-0.5 text-[9px] font-semibold tracking-[0.1em] text-pebble-80">
+            <Badge variant="secondary" size="sm" radius="full">
               {status === "error" ? "UNAVAILABLE" : "OFFLINE"}
-            </span>
+            </Badge>
           )}
         </div>
 
-        <Tooltip title="Positions update from OpenF1 while a session is running.">
-          <span className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-pebble-40 text-[9px] font-semibold leading-none text-pebble-80 hover:bg-pebble-10">
-            ?
-          </span>
-        </Tooltip>
+        <span
+          title="Positions update from OpenF1 while a session is running."
+          className="flex size-5 cursor-help items-center justify-center rounded-full border border-border text-[10px] font-semibold leading-none text-muted-foreground transition-colors duration-200 hover:bg-muted"
+        >
+          ?
+        </span>
       </div>
 
       {status === "live" && (
         <>
-          <p className="m-0 -mt-1 text-[11px] font-medium tracking-[0.04em] text-pebble">
+          <p className="m-0 -mt-1 text-xs font-medium tracking-[0.02em] text-foreground">
             {session}
           </p>
 
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-[10px] font-medium tracking-[0.06em] text-pebble-80">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               <span>Session progress</span>
-              <span>{progress}%</span>
+              <span className="tabular-nums">{progress}%</span>
             </div>
-            <LinearProgress
-              variant="determinate"
-              value={progress}
-              sx={{
-                height: 4,
-                borderRadius: 999,
-                bgcolor: "rgba(20,20,28,0.1)",
-                "& .MuiLinearProgress-bar": { bgcolor: "#e10600" },
-              }}
-            />
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-f1red transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
           </div>
 
-          <label className="flex items-center gap-2 text-[10px] font-medium tracking-[0.06em] text-pebble-80">
-            <Switch
-              checked={autoRefresh}
-              onChange={(e) => setAutoRefresh(e.target.checked)}
-              size="small"
-              sx={{
-                "& .MuiSwitch-switchBase.Mui-checked": { color: "#e10600" },
-                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                  backgroundColor: "#e10600",
-                },
-              }}
-            />
+          <label className="flex w-fit cursor-pointer items-center gap-2.5 text-xs font-medium text-muted-foreground">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoRefresh}
+              onClick={() => setAutoRefresh((v) => !v)}
+              className={cn(
+                "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200",
+                autoRefresh ? "bg-f1red" : "bg-muted",
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  autoRefresh ? "translate-x-[18px]" : "translate-x-0.5",
+                )}
+              />
+            </button>
             Auto-refresh every 2 min
           </label>
         </>
@@ -157,18 +161,18 @@ export default function LiveDashboard() {
       {/* Live board */}
       {status === "live" && (
         <div className="flex flex-col gap-1">
-          <div className="grid grid-cols-[28px_1fr_auto] gap-2 px-1 pb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-pebble-50">
+          <div className="grid grid-cols-[28px_1fr_auto] gap-2 px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             <span className="text-center">Pos</span>
             <span>Driver</span>
             <span>Team</span>
           </div>
-          <ol className="flex max-h-[360px] flex-col overflow-y-auto">
+          <ol className="flex max-h-[360px] flex-col gap-0.5 overflow-y-auto">
             {rows.map((r) => (
               <li
                 key={r.number}
-                className="grid grid-cols-[28px_1fr_auto] items-center gap-2 border-b border-pebble-8 py-1.5 last:border-b-0"
+                className="grid grid-cols-[28px_1fr_auto] items-center gap-2 rounded-2xl px-2 py-2 transition-colors duration-200 hover:bg-muted/60"
               >
-                <span className="text-center font-display text-sm font-semibold text-pebble">
+                <span className="text-center font-heading-big text-sm font-semibold tabular-nums text-foreground">
                   {r.position}
                 </span>
                 <span className="flex min-w-0 items-center gap-2">
@@ -182,26 +186,26 @@ export default function LiveDashboard() {
                       src={r.headshot}
                       alt={r.name}
                       loading="lazy"
-                      className="h-6 w-6 shrink-0 rounded-full object-cover"
+                      className="size-7 shrink-0 rounded-full object-cover"
                     />
                   ) : (
                     <span
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
                       style={{ background: r.teamColor }}
                     >
                       {r.code.slice(0, 3)}
                     </span>
                   )}
                   <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="truncate font-display text-xs font-semibold text-pebble">
+                    <span className="truncate font-heading-big text-[13px] font-semibold text-foreground">
                       {r.name}
                     </span>
-                    <span className="truncate text-[9px] text-pebble-50">
+                    <span className="truncate text-[10px] text-muted-foreground">
                       {r.code}
                     </span>
                   </span>
                 </span>
-                <span className="truncate text-right text-[10px] text-pebble-80">
+                <span className="truncate text-right text-[11px] text-muted-foreground">
                   {r.team}
                 </span>
               </li>
@@ -212,31 +216,34 @@ export default function LiveDashboard() {
 
       {/* Offline / error fallback */}
       {status !== "live" && (
-        <div className="flex flex-col gap-2 rounded-xl border border-pebble-15 bg-pebble-8 p-4">
-          <p className="m-0 text-xs font-medium text-pebble">
+        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-muted/40 p-5">
+          <p className="m-0 text-sm font-semibold text-foreground">
             {status === "error"
               ? "Live timing is temporarily unavailable."
               : "No session is live right now."}
           </p>
-          <p className="m-0 text-[11px] leading-snug text-pebble-80">
+          <p className="m-0 text-xs leading-relaxed text-muted-foreground">
             Live timing only runs during a Grand Prix session (practice,
             qualifying or the race). It shows the running order of every driver,
             updated automatically.
           </p>
           {next && (
-            <div className="mt-1 flex items-center gap-3 rounded-xl bg-pebble-5 p-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-f1red font-display text-sm font-bold text-white">
+            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-f1red font-heading-big text-sm font-bold text-white">
                 {next.round}
               </span>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate font-display text-sm font-semibold text-pebble">
+                <span className="truncate font-heading-big text-sm font-semibold text-foreground">
                   {next.raceName}
                 </span>
-                <span className="truncate text-[10px] text-pebble-80">
+                <span className="truncate text-[11px] text-muted-foreground">
                   {next.circuitName} · {next.country} · in{" "}
-                  {Math.max(1, Math.ceil(
-                    (new Date(next.dateISO).getTime() - Date.now()) / 86_400_000,
-                  ))}{" "}
+                  {Math.max(
+                    1,
+                    Math.ceil(
+                      (new Date(next.dateISO).getTime() - Date.now()) / 86_400_000,
+                    ),
+                  )}{" "}
                   days
                 </span>
               </div>
@@ -246,14 +253,14 @@ export default function LiveDashboard() {
       )}
 
       {status === "live" && (
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-pebble-80">
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[11px] text-muted-foreground">
             {autoRefresh ? "Auto-refreshing" : "Auto-refresh off"}
           </span>
           <button
             type="button"
             onClick={() => load()}
-            className="rounded-xl border border-pebble-40 bg-pebble-10 px-2 py-1 text-[10px] font-medium tracking-[0.06em] text-pebble transition-refined hover:bg-f1red-15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-f1red"
+            className="rounded-full border border-border bg-muted/40 px-4 py-1.5 text-xs font-medium text-foreground transition-colors duration-200 hover:bg-f1red hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-f1red"
           >
             Refresh
           </button>

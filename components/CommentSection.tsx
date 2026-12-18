@@ -56,7 +56,7 @@ export default function CommentSection({
 
   return (
     <section className="flex flex-col gap-4 pt-6">
-      <h2 className="m-0 font-headline text-[20px] font-semibold text-pebble">
+      <h2 className="m-0 font-heading-big text-[20px] font-semibold text-foreground">
         Comments ({comments.length})
       </h2>
 
@@ -64,19 +64,19 @@ export default function CommentSection({
         <div className="flex flex-col gap-4">
           {comments.map((c) => (
             <div key={c.id} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-carbon-deep font-display text-xs font-semibold text-pebble">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted/40 font-heading-big text-xs font-semibold text-foreground">
                 {c.author.charAt(0)}
               </span>
-              <div className="flex flex-col gap-1 rounded-xl bg-pebble-5 px-4 py-3">
+              <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card px-4 py-3">
                 <div className="flex items-baseline gap-2">
-                  <span className="font-display text-[13px] font-semibold text-pebble">
+                  <span className="font-heading-big text-[13px] font-semibold text-foreground">
                     {c.author}
                   </span>
-                  <span className="text-[11px] text-pebble-80">
+                  <span className="text-[11px] text-muted-foreground">
                     {timeAgo(c.date)} ago
                   </span>
                 </div>
-                <p className="m-0 text-[14px] leading-[1.6] text-pebble-80">
+                <p className="m-0 text-[14px] leading-[1.6] text-muted-foreground">
                   {c.text}
                 </p>
               </div>
@@ -84,13 +84,13 @@ export default function CommentSection({
           ))}
         </div>
       ) : (
-        <p className="m-0 text-sm text-pebble-80">
+        <p className="m-0 text-sm text-muted-foreground">
           No comments yet — be the first to join the paddock chat.
         </p>
       )}
 
-      <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl bg-pebble-5 p-4">
-        <h3 className="m-0 font-display text-sm font-semibold text-pebble">
+      <form onSubmit={submit} className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5">
+        <h3 className="m-0 font-heading-big text-sm font-semibold text-foreground">
           Leave a comment
         </h3>
         <input
@@ -100,7 +100,7 @@ export default function CommentSection({
           placeholder="Your name"
           maxLength={40}
           required
-          className="rounded-lg border border-pebble-15 bg-carbon-deep px-3 py-2 font-body text-sm text-pebble placeholder:text-pebble-40 focus:border-f1red focus:outline-none"
+          className="rounded-full border border-border bg-muted/40 px-4 py-2.5 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-f1red focus:outline-none"
         />
         <GhostComplete
           value={text}
@@ -131,7 +131,7 @@ export default function CommentSection({
         <button
           type="submit"
           disabled={status === "posting"}
-          className="w-fit rounded-lg bg-pebble px-4 py-2 font-display text-[12px] font-semibold tracking-[0.08em] text-carbon transition-refined hover:bg-f1red hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-fit rounded-full bg-f1red px-5 py-2.5 font-heading-big text-[13px] font-semibold tracking-[0.02em] text-white transition-colors duration-200 hover:bg-f1red-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           {status === "posting" ? "Posting…" : "Post comment"}
         </button>

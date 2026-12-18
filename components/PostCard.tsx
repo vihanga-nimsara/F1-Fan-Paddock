@@ -5,12 +5,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /* Blog card built on the shadcn Card + ReUI Badge — reference BlogSection
-   proportions: 16:9 cover, meta line, two-line title, three-line excerpt. */
+   proportions: 16:9 cover, meta line, two-line title, three-line excerpt,
+   with the story's category and tags shown as chips. */
 
 export default function PostCard({
   href,
   image,
   tag,
+  category,
+  tags,
   title,
   excerpt,
   meta,
@@ -23,6 +26,8 @@ export default function PostCard({
   href: string;
   image?: string;
   tag?: string;
+  category?: string;
+  tags?: string[];
   title: string;
   excerpt?: string;
   meta?: React.ReactNode;
@@ -33,11 +38,13 @@ export default function PostCard({
   readTime?: string;
 }) {
   const external = /^https?:\/\//i.test(href);
+  const chips = tags?.length ? tags : tag ? [tag] : [];
+
   const body = (
     <Card
       size="sm"
       className={cn(
-        "group h-full gap-0 overflow-hidden p-0 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:ring-foreground/25",
+        "group h-full gap-0 overflow-hidden rounded-3xl p-0 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl hover:shadow-foreground/5 hover:ring-foreground/20",
         className,
       )}
     >
@@ -53,14 +60,19 @@ export default function PostCard({
         ) : (
           <MediaFallback label={tag?.[0]} sublabel={tag} />
         )}
-        {tag && (
-          <Badge variant="info" size="lg" className="absolute left-3 top-3 z-10 shadow-sm backdrop-blur">
-            {tag}
+        {category && (
+          <Badge
+            variant="destructive"
+            size="lg"
+            radius="full"
+            className="absolute left-3 top-3 z-10 shadow-sm"
+          >
+            {category}
           </Badge>
         )}
       </div>
 
-      <CardContent className="flex flex-1 flex-col gap-2 p-4">
+      <CardContent className="flex flex-1 flex-col gap-2.5 p-5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
           {meta ?? (
             <>
@@ -76,11 +88,20 @@ export default function PostCard({
             </>
           )}
         </div>
-        <h3 className="m-0 line-clamp-2 text-lg font-semibold leading-6 tracking-tight text-foreground transition-colors duration-200 group-hover:text-f1red">
+        <h3 className="m-0 line-clamp-2 font-heading-big text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors duration-200 group-hover:text-f1red">
           {title}
         </h3>
         {excerpt && (
           <p className="m-0 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{excerpt}</p>
+        )}
+        {chips.length > 0 && (
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+            {chips.map((t) => (
+              <Badge key={t} variant="secondary" size="sm" radius="full">
+                {t}
+              </Badge>
+            ))}
+          </div>
         )}
       </CardContent>
     </Card>

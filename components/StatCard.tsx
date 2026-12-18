@@ -6,38 +6,14 @@ type StatCardProps = {
 
 export default function StatCard({ label, value, sub }: StatCardProps) {
   return (
-    <div
-      style={{
-        background: "var(--f1-carbon)",
-        border: "1px solid var(--f1-line)",
-        borderTop: "3px solid var(--f1-red)",
-        padding: "20px 22px",
-      }}
-    >
-      <div className="eyebrow">{label}</div>
-      <div
-        style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "2rem",
-          fontWeight: 600,
-          marginTop: 8,
-          lineHeight: 1,
-        }}
-      >
+    <div className="flex flex-col gap-1.5 rounded-3xl border border-border bg-card p-5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        {label}
+      </span>
+      <span className="font-heading-big text-3xl font-semibold leading-none tabular-nums text-foreground">
         {value}
-      </div>
-      {sub && (
-        <div
-          style={{
-            fontFamily: "var(--font-body)",
-            fontSize: "0.8rem",
-            color: "var(--f1-grey-light)",
-            marginTop: 6,
-          }}
-        >
-          {sub}
-        </div>
-      )}
+      </span>
+      {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
     </div>
   );
 }

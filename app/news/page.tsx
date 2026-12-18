@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Container, MediaFallback } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import BlogList from "@/components/BlogList";
 import { getBlogPosts, timeAgo } from "@/lib/blog";
 import { pageMetadata } from "@/lib/seo";
@@ -13,36 +14,26 @@ export const dynamic = "force-dynamic";
 export default async function NewsPage() {
   const posts = await getBlogPosts(13);
   const [featured, ...rest] = posts;
+  const isExternal = featured?.link?.startsWith("http");
 
   return (
     <main className="w-full">
-      <section className="bg-muted/40">
-        <Container className="flex flex-col gap-10 py-10 md:py-14">
-          <div className="flex flex-col gap-3">
-            <h1 className="m-0 max-w-[22ch] font-heading-big text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.02] tracking-tight">
-              Latest from across the web
-            </h1>
-            <p className="m-0 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">
-              Headlines and analysis gathered in one place — the fastest way to
-              stay across the Formula 1 story.
-            </p>
-          </div>
-        </Container>
-      </section>
+      <Container className="flex flex-col gap-10 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="From around the paddock"
+          title="Latest from"
+          accent="across the web"
+          description="Headlines and analysis gathered in one place — the fastest way to stay across the Formula 1 story."
+        />
 
-      <Container className="flex flex-col gap-12 py-10 md:py-12">
         {featured ? (
           <Link
             href={featured.link}
-            target={featured.link.startsWith("http") ? "_blank" : undefined}
-            rel={
-              featured.link.startsWith("http")
-                ? "noopener noreferrer"
-                : undefined
-            }
-            className="group hover-lift grid overflow-hidden rounded-2xl border border-border bg-card hover:shadow-xl hover:shadow-foreground/5 md:grid-cols-2"
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            className="group grid overflow-hidden rounded-3xl border border-border bg-card transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-foreground/5 md:grid-cols-2"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted md:aspect-auto">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted md:aspect-auto md:min-h-[340px]">
               {featured.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -53,35 +44,36 @@ export default async function NewsPage() {
               ) : (
                 <MediaFallback label={featured.source?.[0]} sublabel={featured.source} />
               )}
-              <Badge className="absolute left-4 top-4 bg-f1red text-white hover:bg-f1red-dark">
+              <Badge
+                variant="destructive"
+                size="lg"
+                radius="full"
+                className="absolute left-4 top-4 shadow-sm"
+              >
                 Featured · {featured.source}
               </Badge>
             </div>
             <div className="flex flex-col justify-center gap-3 p-6 md:p-10">
-              <h2 className="m-0 font-heading-big text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-[1.08] tracking-tight group-hover:text-f1red">
+              <h2 className="m-0 font-heading-big text-[clamp(1.4rem,3vw,2.2rem)] font-semibold leading-[1.08] tracking-[-0.02em] transition-colors duration-200 group-hover:text-f1red">
                 {featured.title}
               </h2>
-              <p className="m-0 line-clamp-4 text-[14px] leading-relaxed text-muted-foreground">
+              <p className="m-0 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
                 {featured.description}
               </p>
-              <span className="text-[12px] font-medium text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 {featured.author} · {timeAgo(featured.pubDate)} ago
               </span>
               <Button asChild variant="outline" size="sm" className="mt-1 w-fit">
-                <Link href={featured.link} target={featured.link.startsWith("http") ? "_blank" : undefined} rel={featured.link.startsWith("http") ? "noopener noreferrer" : undefined}>
-                  Read more
-                </Link>
+                <span>Read more</span>
               </Button>
             </div>
           </Link>
         ) : null}
 
         <section className="flex flex-col gap-5">
-          <div className="flex items-end border-b border-border pb-3">
-            <h2 className="m-0 font-heading-big text-2xl font-bold tracking-tight">
-              More from the wire
-            </h2>
-          </div>
+          <h2 className="m-0 font-heading-big text-2xl font-semibold tracking-[-0.02em]">
+            More from the wire
+          </h2>
           <BlogList posts={rest} />
         </section>
       </Container>

@@ -119,7 +119,7 @@ const RaceLocationMap = memo(function RaceLocationMap({
   ];
 
   return (
-    <div className="border-t border-pebble-15 px-4 pb-5 pt-4 md:px-8">
+    <div className="px-4 pb-5 pt-4 md:px-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
         {hasCoords && (
           <div className="md:w-1/2">
@@ -131,17 +131,17 @@ const RaceLocationMap = memo(function RaceLocationMap({
               markerColor="#E10600"
               dotRadius={0.32}
               dotColor="#9aa0ad"
-              className="text-pebble-80"
+              className="text-muted-foreground"
             />
           </div>
         )}
         <div className="flex flex-col gap-4 md:w-1/2">
           {rows.map((r) => (
             <div key={r.label} className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pebble-50">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 {r.label}
               </span>
-              <span className="font-display text-[18px] font-semibold leading-tight text-pebble">
+              <span className="font-heading-big text-[18px] font-semibold leading-tight text-foreground">
                 {r.value}
               </span>
             </div>
@@ -198,26 +198,26 @@ export default function RaceCountdown({
   }, [activeTarget]);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-pebble-15 bg-carbon-deep">
+    <section className="overflow-hidden rounded-3xl border border-border bg-muted/40">
       <div className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8">
         <div className="flex flex-col gap-3">
-          <h2 className="m-0 flex items-center gap-3 font-headline text-[clamp(22px,3vw,34px)] font-semibold leading-[0.98] tracking-[0.02em] text-pebble">
+          <h2 className="m-0 flex items-center gap-3 font-heading-big text-[clamp(22px,3vw,34px)] font-semibold leading-[0.98] tracking-[0.02em] text-foreground">
             {flagSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={flagSrc}
                 alt={active.country}
-                className="h-7 w-10 shrink-0 rounded-none object-cover"
+                className="h-7 w-10 shrink-0 rounded-full object-cover"
               />
             ) : null}
             {active.raceName}
           </h2>
-          <p className="m-0 text-sm text-pebble-80">
+          <p className="m-0 text-sm text-muted-foreground">
             Round {active.round} · {active.circuitName}
           </p>
           {items.length > 1 && (
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pebble-50">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Countdown to
               </span>
               <GlideSelect
@@ -243,14 +243,14 @@ export default function RaceCountdown({
           {UNITS.map((u) => (
             <div
               key={u.key}
-              className="flex min-w-[64px] flex-col items-center gap-1 rounded-xl bg-pebble-5 px-3 py-3 md:min-w-[78px] md:px-4 md:py-4"
+              className="flex min-w-[64px] flex-col items-center gap-1 rounded-2xl border border-border bg-card px-3 py-3 md:min-w-[78px] md:px-4 md:py-4"
             >
-              <span className="font-space-grotesk text-[clamp(26px,4vw,42px)] font-bold uppercase leading-none tracking-tight tabular-nums text-pebble">
+              <span className="font-heading-big text-[clamp(26px,4vw,42px)] font-semibold uppercase leading-none tracking-tight tabular-nums text-foreground">
                 {remaining
                   ? String(remaining[u.key]).padStart(2, "0")
                   : "--"}
               </span>
-              <span className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-pebble-50">
+              <span className="font-heading-big text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 {u.label}
               </span>
             </div>
@@ -268,13 +268,13 @@ export default function RaceCountdown({
         upcomingRaces={upcomingRaces}
       />
 
-      <div className="flex items-center justify-between border-t border-pebble-15 px-6 py-3 md:px-8">
-        <span className="text-[11px] text-pebble-50">
+      <div className="flex items-center justify-between gap-3 px-6 pb-5 md:px-8">
+        <span className="text-[11px] text-muted-foreground">
           {remaining?.done ? "Race weekend is live" : "Until lights out"}
         </span>
         <Link
           href="/calendar"
-          className="group inline-flex items-center gap-1.5 font-display text-[11px] font-semibold tracking-[0.12em] text-f1red transition-all hover:gap-2.5"
+          className="group inline-flex items-center gap-1.5 font-heading-big text-[11px] font-semibold tracking-[0.12em] text-f1red transition-all hover:gap-2.5"
         >
           View Schedule
           <ArrowRight className="size-3.5" aria-hidden="true" />

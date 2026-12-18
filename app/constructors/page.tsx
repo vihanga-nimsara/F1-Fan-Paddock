@@ -6,7 +6,9 @@ import {
   TEAM_COLORS,
   teamFlagImage,
 } from "@/lib/f1";
-import { Container, SectionHeading } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Constructors", path: "/constructors" });
@@ -19,8 +21,13 @@ export default async function ConstructorsPage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8">
-        <SectionHeading title="Constructors" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="2026 Season"
+          title="The"
+          accent="Constructors"
+          description="Every team on the grid, ranked by championship points."
+        />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {constructors.map((c, i) => {
             const color = TEAM_COLORS[c.constructorId] ?? "#888888";
@@ -29,11 +36,11 @@ export default async function ConstructorsPage() {
               <Reveal key={c.constructorId} delay={i * 0.04}>
                 <Link
                   href="/constructors"
-                  className="flex flex-col gap-3 rounded-xl bg-pebble-5 p-4 transition-refined hover:bg-pebble-8"
+                  className="group flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-foreground/5"
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+                      className="flex size-12 shrink-0 items-center justify-center rounded-2xl"
                       style={{ background: color }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,31 +51,30 @@ export default async function ConstructorsPage() {
                         className="max-h-7 w-auto"
                       />
                     </span>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate font-body text-base font-semibold text-pebble">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="truncate font-heading-big text-base font-semibold text-foreground">
                         {c.name}
                       </span>
-                      <span className="flex items-center gap-1.5 text-[10px] text-pebble-80">
+                      <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         {teamFlagImage(c.constructorId) && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={teamFlagImage(c.constructorId)!}
                             alt=""
                             loading="lazy"
-                            className="h-3 w-4 rounded-[2px] object-cover"
+                            className="h-3 w-4 rounded-full object-cover"
                           />
                         )}
-                        P{c.position} · {c.wins}{" "}
-                        {c.wins === 1 ? "win" : "wins"}
+                        P{c.position} · {c.wins} {c.wins === 1 ? "win" : "wins"}
                       </span>
                     </div>
-                    <span className="font-display text-2xl font-semibold text-f1red">
-                      {c.points}
-                    </span>
+                    <Badge variant="destructive-light" size="xl" radius="full">
+                      {c.points} pts
+                    </Badge>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-pebble-10">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       style={{ width: `${pct}%`, background: color }}
                     />
                   </div>

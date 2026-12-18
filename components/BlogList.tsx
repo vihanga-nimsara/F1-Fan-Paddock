@@ -29,7 +29,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
             onClick={() => setView(opt.key)}
             aria-pressed={view === opt.key}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase transition-refined",
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors duration-200",
               view === opt.key
                 ? "bg-f1red text-white"
                 : "text-muted-foreground hover:text-foreground",
@@ -76,9 +76,9 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
                 href={p.link}
                 target={p.link.startsWith("http") ? "_blank" : undefined}
                 rel={p.link.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-3 transition-refined hover:border-foreground/20"
+                className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-3 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg hover:shadow-foreground/5"
               >
-                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
                   {p.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -88,13 +88,13 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center font-heading text-lg font-bold text-muted-foreground">
+                    <div className="flex h-full w-full items-center justify-center font-heading-big text-lg font-semibold text-muted-foreground">
                       {p.source?.[0] ?? "·"}
                     </div>
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="line-clamp-2 font-heading text-[15px] font-bold leading-snug tracking-tight">
+                  <span className="line-clamp-2 font-heading-big text-[15px] font-semibold leading-snug tracking-[-0.01em]">
                     {p.title}
                   </span>
                   <span className="flex items-center gap-2 text-[12px] text-muted-foreground">

@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Container, SectionHeading } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "About", path: "/about" });
@@ -26,53 +28,56 @@ const SECTIONS = [
 export default function AboutPage() {
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8 md:py-12">
-        <div className="flex flex-col gap-3">
-          <SectionHeading title="F1 Paddock SL" />
-          <p className="m-0 max-w-[820px] font-body text-sm text-pebble-80">
-            Who builds F1 Paddock SL, what it is, and where the data comes from.
-          </p>
-        </div>
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="Who we are"
+          title="About F1"
+          accent="Paddock SL"
+          description="Who builds F1 Paddock SL, what it is, and where the data comes from."
+        />
 
-        <div className="flex w-full max-w-[820px] flex-col gap-8 text-left">
-          {SECTIONS.map((s) => (
-            <section key={s.title} className="flex flex-col gap-2 text-left">
-              <h2 className="m-0 font-display text-lg font-semibold tracking-[0.04em] text-pebble">
-                {s.title}
-              </h2>
-              <p className="m-0 font-body text-base leading-relaxed text-pebble-80">
-                {s.body}
-              </p>
-            </section>
+        <div className="grid max-w-[980px] gap-5 md:grid-cols-2">
+          {SECTIONS.map((s, i) => (
+            <Frame
+              key={s.title}
+              className={
+                i === 1
+                  ? "[--frame-radius:var(--radius-2xl)] md:col-span-2"
+                  : "[--frame-radius:var(--radius-2xl)]"
+              }
+            >
+              <FramePanel className="h-full">
+                <h2 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {s.title}
+                </h2>
+                <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                  {s.body}
+                </p>
+              </FramePanel>
+            </Frame>
           ))}
-
-          <p className="m-0 border-t border-pebble-15 pt-6 text-left font-body text-base leading-relaxed text-pebble-80">
-            Curious who keeps the site running? Meet the{" "}
-            <Link
-              href="/team"
-              className="font-medium text-f1red underline-offset-2 hover:underline"
-            >
-              team behind F1 Paddock SL
-            </Link>
-            . Follow along on{" "}
-            <Link
-              href="https://web.facebook.com/f1paddockslr/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-f1red underline-offset-2 hover:underline"
-            >
-              Facebook
-            </Link>{" "}
-            or browse the latest{" "}
-            <Link
-              href="/stories"
-              className="font-medium text-f1red underline-offset-2 hover:underline"
-            >
-              paddock stories
-            </Link>
-            .
-          </p>
         </div>
+
+        <p className="m-0 max-w-[820px] text-sm leading-relaxed text-muted-foreground">
+          Curious who keeps the site running? Meet the{" "}
+          <Link href="/team" className="font-medium text-f1red underline-offset-2 hover:underline">
+            team behind F1 Paddock SL
+          </Link>
+          . Follow along on{" "}
+          <Link
+            href="https://web.facebook.com/f1paddockslr/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-f1red underline-offset-2 hover:underline"
+          >
+            Facebook
+          </Link>{" "}
+          or browse the latest{" "}
+          <Link href="/stories" className="font-medium text-f1red underline-offset-2 hover:underline">
+            paddock stories
+          </Link>
+          .
+        </p>
       </Container>
     </main>
   );

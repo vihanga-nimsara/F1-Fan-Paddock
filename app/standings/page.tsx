@@ -8,12 +8,9 @@ import {
   type ConstructorStanding,
   type DriverStanding,
 } from "@/lib/f1";
-import {
-  Container,
-  Pill,
-  SectionHeading,
-  type StandingRow,
-} from "@/components/f1kit";
+import { Container, type StandingRow } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
 import StandingsTabs from "@/components/StandingsTabs";
 import { pageMetadata } from "@/lib/seo";
 
@@ -56,14 +53,24 @@ export default async function StandingsPage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-8 py-8">
-        <SectionHeading title="Season Standings" />
-        <div className="flex items-center gap-2">
-          <Pill tone="accent">Live</Pill>
-          <span className="text-xs text-pebble-80">
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="2026 Season"
+          title="Championship"
+          accent="Standings"
+          description="Live drivers' and constructors' points, updated straight from official timing."
+        >
+          <Badge variant="success-light" size="lg" radius="full">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-success" />
+            </span>
+            Live
+          </Badge>
+          <span className="text-sm text-muted-foreground">
             Championship points update after every session.
           </span>
-        </div>
+        </PageHeader>
 
         <StandingsTabs driverRows={driverRows} conRows={conRows} />
       </Container>

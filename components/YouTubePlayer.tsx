@@ -81,16 +81,16 @@ export default function YouTubePlayer({
   if (blocked) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-3 bg-carbon-deep p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center gap-3 bg-muted/40 p-6 text-center ${className}`}
       >
-        <p className="m-0 font-display text-sm font-semibold text-pebble">
+        <p className="m-0 font-heading-big text-sm font-semibold text-foreground">
           This video can&apos;t be played here.
         </p>
         <a
           href={`https://www.youtube.com/watch?v=${videoId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-f1red px-4 py-2 font-display text-[12px] font-semibold tracking-[0.08em] text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-xl bg-f1red px-4 py-2 font-heading-big text-[12px] font-semibold tracking-[0.08em] text-white transition-opacity hover:opacity-90"
         >
           WATCH ON YOUTUBE
         </a>
@@ -108,7 +108,7 @@ export default function YouTubePlayer({
       </div>
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-black">
-          <span className="font-display text-sm text-pebble-80">Loading…</span>
+          <span className="font-heading-big text-sm text-muted-foreground">Loading…</span>
         </div>
       )}
     </div>

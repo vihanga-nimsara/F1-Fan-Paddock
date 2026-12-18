@@ -16,7 +16,7 @@ export default function TeamAvatar({
   if (src && !err) {
     return (
       <span
-        className={`inline-flex h-16 w-16 shrink-0 overflow-hidden rounded-full bg-pebble-15 ${className}`}
+        className={`inline-flex h-16 w-16 shrink-0 overflow-hidden rounded-full bg-muted/60 ${className}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -31,7 +31,7 @@ export default function TeamAvatar({
 
   return (
     <span
-      className={`inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-f1red font-display text-2xl font-semibold text-white ${className}`}
+      className={`inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-f1red font-heading-big text-2xl font-semibold text-white ${className}`}
     >
       {name.trim().charAt(0).toUpperCase()}
     </span>

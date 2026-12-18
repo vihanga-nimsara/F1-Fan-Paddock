@@ -1,11 +1,12 @@
 import Link from "next/link";
 import {
   Container,
-  SectionHeading,
   StandingsTable,
-  Pill,
   type StandingRow,
 } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
 import { getDriverStandings, TEAM_COLORS } from "@/lib/f1";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,23 +29,32 @@ export default async function ListsPage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8">
-        <section className="flex flex-col gap-5">
-          <SectionHeading title="My Lists" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="Saved for later"
+          title="My"
+          accent="Lists"
+          description="The drivers and stories you follow, collected in one place."
+        />
 
-          <div className="flex flex-col gap-3 rounded-xl bg-pebble-5 p-5">
+        <Frame className="[--frame-radius:var(--radius-2xl)]">
+          <FramePanel className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="m-0 font-display text-base font-semibold tracking-[0.02em] text-pebble">
+              <h3 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em] text-foreground">
                 Followed Drivers
               </h3>
-              <Pill tone="muted">Top 4</Pill>
+              <Badge variant="secondary" size="lg" radius="full">
+                Top 4
+              </Badge>
             </div>
-            <p className="m-0 text-xs text-pebble-80">
-              The current championship leaders you can track here. Bookmarking
-              and custom lists are on the way.
+            <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+              The current championship leaders you can track here. Bookmarking and custom lists
+              are on the way.
             </p>
-            <StandingsTable rows={rows} />
-            <p className="mt-1 text-xs text-pebble-80">
+            <div className="rounded-2xl border border-border bg-card">
+              <StandingsTable rows={rows} />
+            </div>
+            <p className="m-0 text-sm text-muted-foreground">
               Want to follow other drivers?{" "}
               <Link
                 href="/drivers"
@@ -54,15 +64,15 @@ export default async function ListsPage() {
               </Link>
               .
             </p>
-          </div>
-        </section>
+          </FramePanel>
+        </Frame>
 
-        <section className="flex flex-col gap-5">
-          <div className="flex flex-col gap-3 rounded-xl bg-pebble-5 p-5">
-            <h3 className="m-0 font-display text-base font-semibold tracking-[0.02em] text-pebble">
+        <Frame className="[--frame-radius:var(--radius-2xl)]">
+          <FramePanel className="flex flex-col gap-3">
+            <h3 className="m-0 font-heading-big text-lg font-semibold tracking-[-0.01em] text-foreground">
               Saved Stories
             </h3>
-            <p className="m-0 text-xs text-pebble-80">
+            <p className="m-0 text-sm leading-relaxed text-muted-foreground">
               No saved stories yet. Open any article in{" "}
               <Link
                 href="/stories"
@@ -72,8 +82,8 @@ export default async function ListsPage() {
               </Link>{" "}
               once bookmarking ships.
             </p>
-          </div>
-        </section>
+          </FramePanel>
+        </Frame>
       </Container>
     </main>
   );

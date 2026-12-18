@@ -51,11 +51,8 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <div
-      className="bg-[#0A0A0A] px-4 pt-20"
-      style={{ fontFamily: "var(--font-geist, Geist), sans-serif" }}
-    >
-      <footer className="mx-auto w-full max-w-[1350px] overflow-hidden rounded-tl-3xl rounded-tr-3xl bg-black px-4 pt-8 text-white sm:px-8 md:px-16 lg:px-28 lg:pt-12">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-10 font-body md:px-6">
+      <footer className="w-full overflow-hidden rounded-[2.5rem] bg-[#0A0A0A] px-5 pt-8 text-white sm:px-8 md:px-12 lg:px-20 lg:pt-12">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 md:gap-12 lg:grid-cols-6">
           {/* Brand */}
           <div className="space-y-6 lg:col-span-3">
@@ -78,7 +75,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="text-white transition-refined hover:opacity-75"
+                  className="text-white transition-colors duration-200 hover:opacity-75"
                 >
                   {s.icon}
                 </a>
@@ -93,7 +90,7 @@ export default function Footer() {
               <ul className="space-y-3 text-sm text-neutral-300">
                 {EXPLORE.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="transition-refined hover:text-neutral-400">
+                    <Link href={l.href} className="transition-colors duration-200 hover:text-neutral-400">
                       {l.label}
                     </Link>
                   </li>
@@ -106,7 +103,7 @@ export default function Footer() {
               <ul className="space-y-3 text-sm text-neutral-300">
                 {RESOURCES.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="transition-refined hover:text-neutral-400">
+                    <Link href={l.href} className="transition-colors duration-200 hover:text-neutral-400">
                       {l.label}
                     </Link>
                   </li>
@@ -121,11 +118,11 @@ export default function Footer() {
                   <li key={l.label}>
                     <Link
                       href={l.href}
-                      className="flex items-center gap-2 transition-refined hover:text-neutral-400"
+                      className="flex items-center gap-2 transition-colors duration-200 hover:text-neutral-400"
                     >
                       {l.label}
                       {l.live && (
-                        <span className="rounded-full border border-[#f1red] bg-f1red/15 px-2 py-0.5 text-[11px] text-f1red">
+                        <span className="rounded-full border border-f1red bg-f1red/15 px-2 py-0.5 text-[11px] text-f1red">
                           LIVE
                         </span>
                       )}
@@ -137,7 +134,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mx-auto mt-12 flex max-w-7xl items-center justify-between border-t border-neutral-700 pt-4">
+        <div className="mx-auto mt-6 flex max-w-7xl items-center justify-between pb-4">
           <p className="text-sm text-neutral-400">© {year} F1 Paddock SL</p>
           <p className="text-sm text-neutral-400">All rights reserved.</p>
         </div>

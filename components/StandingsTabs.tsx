@@ -1,24 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs, Tab, Tooltip, Divider } from "@mui/material";
 import { StandingsTable, type StandingRow } from "@/components/f1kit";
+import { Badge } from "@/components/reui/badge";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { cn } from "@/lib/utils";
+import { Trophy, Users } from "lucide-react";
 
-function InfoIcon(props: React.ComponentProps<"svg">) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      {...props}
-      style={{ display: "block", ...props.style }}
-    >
-      <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM7.25 5a.75.75 0 0 1 1.5 0v.5a.75.75 0 0 1-1.5 0V5Zm.25 3a.75.75 0 0 1 .75.75v2.5a.75.75 0 0 1-1.5 0v-2.5A.75.75 0 0 1 7.5 8Z" />
-    </svg>
-  );
-}
-
+/* Pill switch between drivers and constructors, built on the ReUI Frame. */
 export default function StandingsTabs({
   driverRows,
   conRows,
@@ -26,55 +15,49 @@ export default function StandingsTabs({
   driverRows: StandingRow[];
   conRows: StandingRow[];
 }) {
-  const [tab, setTab] = useState("drivers");
+  const [tab, setTab] = useState<"drivers" | "constructors">("drivers");
 
-  const tabSx = {
-    fontFamily: "var(--font-display)",
-    textTransform: "none",
-    fontWeight: 600,
-    letterSpacing: "0.06em",
-    color: "var(--color-pebble-80)",
-    "&.Mui-selected": { color: "var(--color-pebble)" },
-  };
+  const options = [
+    { id: "drivers" as const, label: "Drivers", icon: Users },
+    { id: "constructors" as const, label: "Constructors", icon: Trophy },
+  ];
 
   return (
-    <div className="flex flex-col gap-6 rounded-xl border border-pebble-10 bg-carbon-deep p-4 md:p-6">
-<div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <h2 className="m-0 font-headline text-[clamp(20px,2.4vw,30px)] font-semibold leading-[0.95] tracking-[0.02em] text-pebble">
-              Season Standings
-            </h2>
-            <Tooltip title="Championship points update after every session.">
-              <span className="flex size-6 cursor-help items-center justify-center rounded-full text-pebble-80 transition-colors hover:bg-f1red-15 hover:text-f1red">
-                <InfoIcon aria-hidden="true" />
-              </span>
-            </Tooltip>
+    <Frame className="[--frame-radius:var(--radius-2xl)]">
+      <FramePanel className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 p-1">
+            {options.map((o) => {
+              const active = tab === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setTab(o.id)}
+                  aria-pressed={active}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    active
+                      ? "bg-f1red text-white shadow-sm"
+                      : "text-muted-foreground hover:bg-background hover:text-foreground",
+                  )}
+                >
+                  <o.icon className="size-4" aria-hidden="true" />
+                  {o.label}
+                </button>
+              );
+            })}
           </div>
+
+          <Badge variant="outline" size="lg" radius="full">
+            {tab === "drivers" ? `${driverRows.length} drivers` : `${conRows.length} teams`}
+          </Badge>
         </div>
 
-      <Divider sx={{ borderColor: "rgba(20,20,28,0.1)" }} />
-
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setTab(v as string)}
-        sx={{
-          borderBottom: "1px solid rgba(20,20,28,0.15)",
-          minHeight: "auto",
-          "& .MuiTab-root": { minHeight: "auto", py: 1, ...tabSx },
-          "& .MuiTabs-indicator": { bgcolor: "#e10600", height: 2 },
-        }}
-      >
-        <Tab label="Drivers" value="drivers" disableRipple />
-        <Tab label="Constructors" value="constructors" disableRipple />
-      </Tabs>
-
-      <div className="mt-4">
-        <div className="h-[420px] w-full overflow-y-auto rounded-xl border border-pebble-10 bg-carbon">
-          <div className="py-2 pl-2 pr-3">
-            <StandingsTable rows={tab === "drivers" ? driverRows : conRows} />
-          </div>
+        <div className="max-h-[560px] overflow-y-auto rounded-2xl border border-border bg-card">
+          <StandingsTable rows={tab === "drivers" ? driverRows : conRows} />
         </div>
-      </div>
-    </div>
+      </FramePanel>
+    </Frame>
   );
 }

@@ -1,4 +1,6 @@
-import { Container, SectionHeading, Pill } from "@/components/f1kit";
+import { Container } from "@/components/f1kit";
+import PageHeader from "@/components/PageHeader";
+import { Badge } from "@/components/reui/badge";
 import { getSeasonRaces } from "@/lib/f1";
 import { pageMetadata } from "@/lib/seo";
 import {
@@ -53,51 +55,61 @@ export default async function SchedulePage() {
 
   return (
     <main className="relative w-full">
-      <Container className="flex flex-col gap-10 py-8">
-        <section className="flex flex-col gap-5">
-          <SectionHeading title="Release Schedule" />
+      <Container className="flex flex-col gap-8 pb-20 pt-10 md:pt-14">
+        <PageHeader
+          eyebrow="What lands when"
+          title="Release"
+          accent="Schedule"
+          description="When new verdicts, standings, stories and videos go live during a race weekend."
+        />
 
-          <div className="flex flex-col gap-3">
-            {items.map((item) => (
-              <article
-                key={item.type}
-                className="flex items-start gap-4 rounded-xl bg-pebble-5 p-4 transition-refined hover:bg-pebble-8"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-f1red-15 text-lg">
-                  <item.icon className="h-5 w-5 text-f1red" aria-hidden="true" />
-                </span>
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="m-0 font-display text-[15px] font-semibold tracking-[0.02em] text-pebble">
-                      {item.type}
-                    </h3>
-                    <Pill tone="muted">{item.cadence}</Pill>
-                  </div>
-                  <p className="m-0 text-sm leading-[1.4] text-pebble-80">
-                    {item.desc}
-                  </p>
-                </div>
-              </article>
-            ))}
-
-            <article className="flex items-start gap-4 rounded-xl bg-pebble-8 p-4 ring-1 ring-f1red/30">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-f1red-15 text-lg">
-                <Flag className="h-5 w-5 text-f1red" aria-hidden="true" />
+        <div className="flex flex-col gap-3">
+          {items.map((item) => (
+            <article
+              key={item.type}
+              className="flex items-start gap-4 rounded-3xl border border-border bg-card p-5 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-f1red/10">
+                <item.icon className="size-5 text-f1red" aria-hidden="true" />
               </span>
               <div className="flex flex-1 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="m-0 font-display text-[15px] font-semibold tracking-[0.02em] text-pebble">
-                    Up next: Race {nextRace?.round ?? "—"}
+                  <h3 className="m-0 font-heading-big text-base font-semibold tracking-[-0.01em] text-foreground">
+                    {item.type}
                   </h3>
-                  <Pill tone="accent">Next race</Pill>
+                  <Badge variant="secondary" size="sm" radius="full">
+                    {item.cadence}
+                  </Badge>
                 </div>
-                <p className="m-0 text-sm leading-[1.4] text-pebble-80">
-                  {nextRace?.raceName ?? "All races complete — see you next season."}
-                </p>
+                <p className="m-0 text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
               </div>
             </article>
-          </div>
-        </section>
+          ))}
+
+          <article className="flex items-start gap-4 rounded-3xl border border-f1red/30 bg-f1red/5 p-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-f1red/10">
+              <Flag className="size-5 text-f1red" aria-hidden="true" />
+            </span>
+            <div className="flex flex-1 flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="m-0 font-heading-big text-base font-semibold tracking-[-0.01em] text-foreground">
+                  {nextRace ? `Up next: Race ${nextRace.round}` : "Season complete"}
+                </h3>
+                <Badge
+                  variant={nextRace ? "destructive" : "secondary"}
+                  size="sm"
+                  radius="full"
+                >
+                  {nextRace ? "Next race" : "Off season"}
+                </Badge>
+              </div>
+              <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                {nextRace?.raceName ??
+                  "All races complete — see you next season for more verdicts, standings and stories."}
+              </p>
+            </div>
+          </article>
+        </div>
       </Container>
     </main>
   );
