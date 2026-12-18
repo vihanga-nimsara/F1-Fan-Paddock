@@ -108,6 +108,8 @@ components/     Shared UI (AppShell, PostCard, StandingsTabs, …)
 lib/            Data access and helpers
   site.ts       Canonical brand name, site URL, description
   f1.ts         OpenF1 standings and results
+  openf1.ts     Typed client for every OpenF1 endpoint
+  openf1-proxy.ts  Shared /api/openf1 proxy (auth, caching, CSV)
   facebook.ts   Facebook page posts
   own-posts.ts  Hand-written stories
   supabase.ts   Comments client
@@ -116,6 +118,19 @@ supabase/       SQL schema (run supabase/comments.sql once)
 public/         Static assets
 data/           Runtime caches (gitignored)
 ```
+
+### OpenF1 endpoints
+
+Every endpoint from the OpenF1 API is proxied under `/api/openf1/<endpoint>` and
+available through typed helpers in `lib/openf1.ts`:
+
+`car_data`, `championship_drivers`, `championship_teams`, `drivers`, `intervals`,
+`laps`, `location`, `meetings`, `overtakes`, `pit`, `position`, `race_control`,
+`sessions`, `session_result`, `starting_grid`, `stints`, `team_radio`, `weather`
+
+All query filters are forwarded verbatim (`?session_key=latest&speed>=315`, repeated
+params, etc.) and `csv=true` returns CSV instead of JSON. Set `OPENF1_ACCESS_TOKEN`
+or `OPENF1_USERNAME` + `OPENF1_PASSWORD` for live-session auth.
 
 ### Adding a route
 
